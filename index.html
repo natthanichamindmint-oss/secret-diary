@@ -1141,23 +1141,25 @@ reader.readAsDataURL(file);
 } 
 
 async function fetchDiaries() {
-if (!currentOwnerKey) return;
-hideError();
-try {
-const queryUrl = SUPABASE_URL + '?owner=eq.' + encodeURIComponent(currentOwnerKey) + '&select=*&order=entry_date.desc,created_at.desc';
-const res = await fetch(queryUrl, {
-method: 'GET',
-headers: headers
-});
-if (!res.ok) {
-throw new Error('HTTP ' + res.status + ': ' + await res.text());
+  if (!currentOwnerKey) return;
+  hideError();
+  try {
+    const myPureName = currentOwnerKey.split('_')[0];
+    const queryUrl = SUPABASE_URL + '?or=(owner_key.eq.' + encodeURIComponent(currentOwnerKey) + ',content.ilike.*' + encodeURIComponent('[SHARED:' + myPureName + ']') + '*)&select=*&order=entry_date.desc,id.desc';
+    const res = await fetch(queryUrl, {
+      method: 'GET',
+      headers: headers
+    });
+    if (!res.ok) {
+      throw new Error('HTTP ' + res.status + ': ' + await res.text());
+    }
+    allDiaries = await res.json();
+    renderAllLists();
+  } catch (err) {
+    showError(err.message);
+  }
 }
-allDiaries = await res.json();
-renderAllLists();
-} catch (err) {
-showError(err.message);
-}
-}
+
 function startEditDiary(item) {
 editingDiaryId = item.id;
 document.getElementById('entryDate').value = item.entry_date;
