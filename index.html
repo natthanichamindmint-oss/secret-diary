@@ -25,10 +25,17 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
       background-color: var(--bg);
       color: var(--text);
+    }
+
+    body {
       padding-bottom: 80px;
     }
 
@@ -41,24 +48,25 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       text-align: center;
+      overflow-y: auto;
     }
 
     .lock-box {
       background: white;
-      padding: 30px 24px;
+      padding: 24px 20px;
       border-radius: 24px;
       box-shadow: 0 10px 30px rgba(232, 111, 154, 0.15);
       width: 100%;
-      max-width: 360px;
+      max-width: 340px;
     }
 
     .pin-dots {
       display: flex;
       justify-content: center;
       gap: 14px;
-      margin: 20px 0;
+      margin: 18px 0;
     }
 
     .dot {
@@ -76,12 +84,12 @@
     .numpad {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 15px;
+      gap: 10px;
+      margin-top: 12px;
     }
 
     .num-btn {
-      height: 56px;
+      height: 52px;
       border-radius: 16px;
       border: 1px solid var(--border);
       background: #fff9fb;
@@ -98,14 +106,17 @@
 
     header {
       background: white;
-      padding: 16px 20px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       position: sticky;
       top: 0;
       z-index: 100;
+      width: 100%;
     }
 
     header h1 {
@@ -114,20 +125,28 @@
       color: var(--primary);
     }
 
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
     .header-actions button {
       background: var(--secondary);
       border: none;
       padding: 8px 12px;
+      min-height: 44px;
       border-radius: 12px;
       font-size: 13px;
       color: var(--text);
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .container {
+      width: 100%;
       max-width: 680px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px;
     }
 
     #errorPanel {
@@ -135,9 +154,9 @@
       background: #ffebee;
       border: 1px solid #ef9a9a;
       color: var(--danger);
-      padding: 12px 16px;
+      padding: 12px 14px;
       border-radius: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       font-size: 13px;
       word-break: break-word;
     }
@@ -150,18 +169,21 @@
       padding: 6px;
       border-radius: 16px;
       border: 1px solid var(--border);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      width: 100%;
     }
 
     .tab-btn {
       border: none;
       background: transparent;
-      padding: 10px 4px;
+      padding: 8px 4px;
+      min-height: 44px;
       border-radius: 12px;
       font-size: 13px;
       color: var(--muted);
       cursor: pointer;
       font-weight: 500;
+      word-break: break-word;
     }
 
     .tab-btn.active {
@@ -172,14 +194,16 @@
     .card {
       background: var(--card);
       border-radius: 20px;
-      padding: 20px;
+      padding: 16px;
       border: 1px solid var(--border);
       box-shadow: 0 4px 15px rgba(0,0,0,0.02);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      width: 100%;
     }
 
     .form-group {
       margin-bottom: 14px;
+      width: 100%;
     }
 
     label {
@@ -195,7 +219,9 @@
     input[type="file"],
     textarea {
       width: 100%;
-      padding: 12px;
+      max-width: 100%;
+      padding: 10px 12px;
+      min-height: 44px;
       border: 1px solid var(--border);
       border-radius: 12px;
       font-size: 15px;
@@ -210,22 +236,28 @@
     .mood-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
+      gap: 6px;
+      width: 100%;
     }
 
     .mood-item {
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 4px;
+      padding: 8px 4px;
+      min-height: 58px;
       text-align: center;
       cursor: pointer;
       background: #fff;
       font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
 
     .mood-item span {
       display: block;
-      font-size: 22px;
+      font-size: 20px;
       margin-bottom: 2px;
     }
 
@@ -246,7 +278,8 @@
 
     .btn-primary {
       width: 100%;
-      padding: 14px;
+      padding: 12px;
+      min-height: 48px;
       background: var(--primary);
       color: white;
       border: none;
@@ -266,12 +299,17 @@
       border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
+      width: 100%;
+      overflow-wrap: break-word;
+      word-break: break-word;
     }
 
     .diary-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-bottom: 8px;
     }
 
@@ -279,21 +317,26 @@
       font-size: 12px;
       color: var(--muted);
       background: #fdf2f6;
-      padding: 4px 10px;
+      padding: 6px 10px;
       border-radius: 20px;
     }
 
     .diary-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
 
     .icon-btn {
-      background: none;
-      border: none;
+      background: #fdf8fa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
       font-size: 18px;
       cursor: pointer;
-      padding: 4px;
+      min-width: 44px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .diary-title {
@@ -317,6 +360,8 @@
       padding: 6px 12px;
       border-radius: 10px;
       display: inline-block;
+      max-width: 100%;
+      word-break: break-word;
     }
 
     .diary-photo {
@@ -325,13 +370,26 @@
       object-fit: cover;
       border-radius: 12px;
       margin-top: 10px;
+      display: block;
     }
 
     .empty-state {
       text-align: center;
-      padding: 40px 20px;
+      padding: 40px 16px;
       color: var(--muted);
       font-size: 14px;
+    }
+
+    /* ปรับการแสดงผลเมื่อจอแคบมาก (เช่น iPad Split View 1/3 จอ) */
+    @media (max-width: 480px) {
+      .mood-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .tab-btn {
+        font-size: 12px;
+        padding: 6px 2px;
+      }
     }
   </style>
 </head>
@@ -407,17 +465,17 @@
 
         <div class="form-group">
           <label>📌 หัวข้อเรื่องราว</label>
-          <input type="text" id="entryTitle" placeholder="วันนี้มีเรื่องอะไรน่าจดจำ...">
+          <input type="text" id="entryTitle" placeholder="วันนี้เกิดอะไรขึ้นบ้าง...">
         </div>
 
         <div class="form-group">
           <label>✍️ เนื้อหาไดอารี่</label>
-          <textarea id="entryContent" rows="5" placeholder="ระบายความรู้สึกหรือเล่าเรื่องราววันนี้ได้เลย..."></textarea>
+          <textarea id="entryContent" rows="5" placeholder="เขียนความลับหรือความรู้สึกของคุณที่นี่..."></textarea>
         </div>
 
         <div class="form-group">
           <label>🎵 เพลงประจำวัน</label>
-          <input type="text" id="entrySong" placeholder="ชื่อเพลง หรือศิลปินที่ฟังวันนี้...">
+          <input type="text" id="entrySong" placeholder="ชื่อเพลง - ศิลปิน">
         </div>
 
         <div class="form-group">
@@ -430,11 +488,11 @@
       </div>
     </div>
 
-    <div id="tab-all" class="tab-content" style="display:none;">
+    <div id="tab-all" class="tab-content" style="display: none;">
       <div id="allList"></div>
     </div>
 
-    <div id="tab-calendar" class="tab-content" style="display:none;">
+    <div id="tab-calendar" class="tab-content" style="display: none;">
       <div class="card">
         <label>🗓️ เลือกวันที่ต้องการดูบันทึกย้อนหลัง</label>
         <input type="date" id="filterDate" onchange="renderFilteredByDate()">
@@ -442,13 +500,13 @@
       <div id="calendarList"></div>
     </div>
 
-    <div id="tab-fav" class="tab-content" style="display:none;">
+    <div id="tab-fav" class="tab-content" style="display: none;">
       <div id="favList"></div>
     </div>
   </div>
 
   <script>
-        const SUPABASE_URL = 'https://' + 'fwrwerqthbyiqaoptnsd' + '.supabase.co/rest/v1/diaries';
+    const SUPABASE_URL = 'https://' + 'fwrwerqthbyiqaoptnsd' + '.supabase.co/rest/v1/diaries';
     const SUPABASE_KEY = 'sb_publishable_sJ32e2CoLbHbPjitUxuRxQ_6XprSAAV';
 
     const headers = {
@@ -687,7 +745,7 @@
       if (!confirm('ต้องการลบบันทึกหน้านี้ใช่หรือไม่?')) return;
       hideError();
       try {
-        const res = await fetch(`${SUPABASE_URL}?id=eq.${id}`, {
+        const res = await fetch(SUPABASE_URL + '?id=eq.' + id, {
           method: 'DELETE',
           headers: headers
         });
@@ -700,24 +758,22 @@
 
     function createDiaryCardHTML(item) {
       const starIcon = item.is_favorite ? '⭐' : '☆';
-      const songHTML = item.song ? `<div class="diary-song">🎵 เพลงประจำวัน: ${escapeHTML(item.song)}</div>` : '';
-      const imgHTML = item.image_url ? `<img src="${item.image_url}" class="diary-photo" alt="รูปความทรงจำ">` : '';
+      const songHTML = item.song ? '<div class="diary-song">🎵 เพลงประจำวัน: ' + escapeHTML(item.song) + '</div>' : '';
+      const imgHTML = item.image_url ? '<img src="' + item.image_url + '" class="diary-photo" alt="รูปความทรงจำ">' : '';
 
-      return `
-        <div class="diary-item">
-          <div class="diary-header">
-            <span class="diary-date">📅 ${item.entry_date} | ${escapeHTML(item.mood)}</span>
-            <div class="diary-actions">
-              <button class="icon-btn" onclick="toggleFavorite(${item.id}, ${item.is_favorite})" title="รายการโปรด">${starIcon}</button>
-              <button class="icon-btn" onclick="deleteDiary(${item.id})" title="ลบ">🗑️</button>
-            </div>
-          </div>
-          <div class="diary-title">${escapeHTML(item.title)}</div>
-          <div class="diary-content">${escapeHTML(item.content)}</div>
-          ${songHTML}
-          ${imgHTML}
-        </div>
-      `;
+      return '<div class="diary-item">' +
+        '<div class="diary-header">' +
+          '<span class="diary-date">📅 ' + item.entry_date + ' | ' + escapeHTML(item.mood) + '</span>' +
+          '<div class="diary-actions">' +
+            '<button class="icon-btn" onclick="toggleFavorite(' + item.id + ', ' + item.is_favorite + ')" title="รายการโปรด">' + starIcon + '</button>' +
+            '<button class="icon-btn" onclick="deleteDiary(' + item.id + ')" title="ลบ">🗑️</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="diary-title">' + escapeHTML(item.title) + '</div>' +
+        '<div class="diary-content">' + escapeHTML(item.content) + '</div>' +
+        songHTML +
+        imgHTML +
+      '</div>';
     }
 
     function renderAllLists() {
@@ -741,12 +797,12 @@
       const calContainer = document.getElementById('calendarList');
       calContainer.innerHTML = filtered.length
         ? filtered.map(createDiaryCardHTML).join('')
-        : `<div class="empty-state">ไม่มีบันทึกในวันที่ ${targetDate} 🗓️</div>`;
+        : '<div class="empty-state">ไม่มีบันทึกในวันที่ ' + targetDate + ' 🗓️</div>';
     }
 
     function escapeHTML(str) {
       if (!str) return '';
-      return str.replace(/[&<>'"]/g, tag => ({
+      return String(str).replace(/[&<>'"]/g, tag => ({
         '&': '&amp;',
         '<': '&lt;',
         '>': '&gt;',
