@@ -1382,6 +1382,11 @@ btn.innerText = '💾 บันทึกไดอารี่';
       card.append(header, titleDiv);
 
       let rawContent = item.content || '';
+              rawContent = rawContent
+    .replace(/\[PIN:\d{4}\]\n?/g, '')
+    .replace(/\[SHARED:[^\]]+\]\n?/g, '')
+    .replace(/\[REFLECT\]\n?/g, '');
+
       let unlockDateStr = '';
       if (rawContent.startsWith('[LOCKED:')) {
         const endIdx = rawContent.indexOf(']');
