@@ -214,21 +214,9 @@ margin: 0 auto;
 padding: 14px;
 } 
 
-#errorPanel {
-display: none;
-background: #ffebee;
-border: 1px solid #ef9a9a;
-color: var(--danger);
-padding: 12px 14px;
-border-radius: 12px;
-margin-bottom: 14px;
-font-size: 13px;
-word-break: break-word;
-} 
-
 .tabs {
 display: grid;
-grid-template-columns: repeat(6, 1fr);
+grid-template-columns: repeat(4, 1fr);
 gap: 4px;
 background: var(--card);
 padding: 6px;
@@ -299,40 +287,6 @@ input:focus, textarea:focus, select:focus {
 border-color: var(--primary);
 } 
 
-.song-input-row {
-display: flex;
-gap: 8px;
-} 
-
-.btn-song-search {
-background: var(--secondary);
-color: var(--text);
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 0 14px;
-font-size: 13px;
-font-weight: 500;
-cursor: pointer;
-white-space: nowrap;
-} 
-
-.search-bar {
-display: flex;
-gap: 8px;
-margin-bottom: 14px;
-} 
-
-.search-bar input {
-flex: 2;
-background: var(--card);
-} 
-
-.search-bar select {
-flex: 1;
-background: var(--card);
-min-width: 125px;
-} 
-
 .mood-grid {
 display: grid;
 grid-template-columns: repeat(5, 1fr);
@@ -368,22 +322,7 @@ background: var(--secondary);
 font-weight: 600;
 } 
 
-.img-preview {
-max-width: 100%;
-max-height: 220px;
-border-radius: 12px;
-margin-top: 8px;
-display: none;
-object-fit: cover;
-} 
-
-.btn-group {
-display: flex;
-gap: 8px;
-} 
-
 .btn-primary {
-flex: 1;
 width: 100%;
 padding: 12px;
 min-height: 48px;
@@ -396,114 +335,6 @@ font-weight: 500;
 cursor: pointer;
 } 
 
-.btn-primary:disabled {
-opacity: 0.6;
-} 
-
-.btn-cancel {
-padding: 12px 16px;
-min-height: 48px;
-background: var(--secondary);
-color: var(--text);
-border: 1px solid var(--border);
-border-radius: 14px;
-font-size: 15px;
-cursor: pointer;
-display: none;
-} 
-
-.cal-header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-margin-bottom: 12px;
-} 
-
-.cal-nav-btn {
-background: var(--secondary);
-border: none;
-border-radius: 10px;
-padding: 6px 12px;
-color: var(--text);
-font-size: 14px;
-cursor: pointer;
-} 
-
-.cal-grid {
-display: grid;
-grid-template-columns: repeat(7, 1fr);
-gap: 4px;
-text-align: center;
-} 
-
-.cal-day-name {
-font-size: 11px;
-color: var(--muted);
-font-weight: 600;
-padding-bottom: 6px;
-} 
-
-.cal-cell {
-aspect-ratio: 1 / 1.1;
-border: 1px solid var(--border);
-border-radius: 10px;
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-font-size: 12px;
-cursor: pointer;
-background: var(--input-bg);
-padding: 2px;
-} 
-
-.cal-cell.empty {
-border: none;
-background: transparent;
-cursor: default;
-} 
-
-.cal-cell.has-entry {
-background: var(--secondary);
-border-color: var(--primary);
-font-weight: 600;
-} 
-
-.cal-cell.selected-day {
-outline: 2px solid var(--primary);
-} 
-
-.cal-emoji {
-font-size: 15px;
-line-height: 1.2;
-} 
-
-.stat-row {
-margin-bottom: 10px;
-} 
-
-.stat-label {
-display: flex;
-justify-content: space-between;
-font-size: 13px;
-margin-bottom: 4px;
-} 
-
-.stat-bar-bg {
-width: 100%;
-height: 10px;
-background: var(--secondary);
-border-radius: 10px;
-overflow: hidden;
-} 
-
-.stat-bar-fill {
-height: 100%;
-background: var(--primary);
-border-radius: 10px;
-transition: width 0.4s ease;
-} 
-
 .diary-item {
 background: var(--card);
 border: 1px solid var(--border);
@@ -511,7 +342,6 @@ border-radius: 18px;
 padding: 16px;
 margin-bottom: 14px;
 width: 100%;
-overflow-wrap: break-word;
 word-break: break-word;
 } 
 
@@ -519,8 +349,6 @@ word-break: break-word;
 display: flex;
 justify-content: space-between;
 align-items: center;
-flex-wrap: wrap;
-gap: 8px;
 margin-bottom: 8px;
 } 
 
@@ -528,27 +356,8 @@ margin-bottom: 8px;
 font-size: 12px;
 color: var(--muted);
 background: var(--secondary);
-padding: 6px 10px;
+padding: 4px 10px;
 border-radius: 20px;
-} 
-
-.diary-actions {
-display: flex;
-gap: 6px;
-} 
-
-.icon-btn {
-background: var(--input-bg);
-border: 1px solid var(--border);
-border-radius: 10px;
-font-size: 16px;
-cursor: pointer;
-min-width: 40px;
-min-height: 40px;
-display: flex;
-align-items: center;
-justify-content: center;
-color: var(--text);
 } 
 
 .diary-title {
@@ -563,61 +372,44 @@ line-height: 1.6;
 white-space: pre-wrap;
 } 
 
-.diary-song {
-margin-top: 10px;
-font-size: 12px;
-background: var(--secondary);
-color: var(--primary);
-padding: 6px 12px;
-border-radius: 10px;
-display: inline-flex;
-align-items: center;
-gap: 6px;
-max-width: 100%;
-word-break: break-word;
-text-decoration: none;
-font-weight: 500;
-cursor: pointer;
-} 
-
-.diary-photo {
-width: 100%;
-max-height: 300px;
-object-fit: cover;
-border-radius: 12px;
-margin-top: 10px;
-display: block;
-} 
-
 .empty-state {
 text-align: center;
 padding: 36px 16px;
 color: var(--muted);
 font-size: 14px;
-} 
+}
+
+.tab-content {
+display: none;
+}
+
+.tab-content.active {
+display: block;
+}
+
+.shake {
+animation: shake 0.3s;
+}
+
+@keyframes shake {
+0%, 100% { transform: translateX(0); }
+25% { transform: translateX(-6px); }
+75% { transform: translateX(6px); }
+}
 
 @media (max-width: 480px) {
-.mood-grid {
-grid-template-columns: repeat(3, 1fr);
-} 
-
-.tab-btn {
-font-size: 11px;
-} 
-
-.search-bar {
-flex-direction: column;
-}
+.mood-grid { grid-template-columns: repeat(3, 1fr); }
 }
 </style>
 </head>
 <body> 
 
+<!-- หน้าจอล็อกรหัสผ่าน -->
 <div id="lockScreen">
-<div class="lock-box">
+<div class="lock-box" id="lockBox">
 <div style="font-size: 32px;">🔒</div>
 <h2 style="margin: 6px 0 2px; font-size: 18px;">เข้าสู่ระบบไดอารี่ส่วนตัว</h2>
-<p style="margin: 0; font-size: 12px; color: #8c7a84;">ใส่ชื่อบัญชีและรหัส PIN 4 หลักของตัวเอง</p> 
+<p id="lockMessage" style="margin: 0; font-size: 12px; color: #8c7a84;">ใส่ชื่อบัญชีและรหัส PIN 4 หลักของตัวเอง</p> 
 
 <div class="user-input-box">
 <input type="text" id="usernameInput" placeholder="ตั้งชื่อบัญชี (เช่น mind)" autocomplete="off">
@@ -630,1196 +422,80 @@ flex-direction: column;
 <div class="dot"></div>
 </div> 
 
-<div id="pinError" style="color: var(--danger); font-size: 12px; min-height: 18px;"></div> 
-
 <div class="numpad">
-<button class="num-btn" onclick="pressNum('1')">1</button>
-<button class="num-btn" onclick="pressNum('2')">2</button>
-<button class="num-btn" onclick="pressNum('3')">3</button>
-<button class="num-btn" onclick="pressNum('4')">4</button>
-<button class="num-btn" onclick="pressNum('5')">5</button>
-<button class="num-btn" onclick="pressNum('6')">6</button>
-<button class="num-btn" onclick="pressNum('7')">7</button>
-<button class="num-btn" onclick="pressNum('8')">8</button>
-<button class="num-btn" onclick="pressNum('9')">9</button>
-<button class="num-btn" onclick="clearPin()" style="font-size: 14px;">ล้าง</button>
-<button class="num-btn" onclick="pressNum('0')">0</button>
-<button class="num-btn" onclick="deletePin()" style="font-size: 16px;">⌫</button>
+<button type="button" class="num-btn" onclick="pressNum('1')">1</button>
+<button type="button" class="num-btn" onclick="pressNum('2')">2</button>
+<button type="button" class="num-btn" onclick="pressNum('3')">3</button>
+<button type="button" class="num-btn" onclick="pressNum('4')">4</button>
+<button type="button" class="num-btn" onclick="pressNum('5')">5</button>
+<button type="button" class="num-btn" onclick="pressNum('6')">6</button>
+<button type="button" class="num-btn" onclick="pressNum('7')">7</button>
+<button type="button" class="num-btn" onclick="pressNum('8')">8</button>
+<button type="button" class="num-btn" onclick="pressNum('9')">9</button>
+<button type="button" class="num-btn" onclick="clearPin()" style="font-size: 14px;">ล้าง</button>
+<button type="button" class="num-btn" onclick="pressNum('0')">0</button>
+<button type="button" class="num-btn" onclick="deleteNum()">⌫</button>
 </div>
 </div>
-</div> 
+</div>
 
+<!-- หน้าหลักของแอป -->
 <header>
 <div class="header-title">
-<h1>📖 ไดอารี่ความลับ</h1>
-<span class="user-badge" id="currentUserBadge">👤 บัญชี: -</span>
+<h1>ไดอารี่ความลับของฉัน 📖</h1>
+<span class="user-badge" id="displayUser">ผู้ใช้: -</span>
 </div>
 <div class="header-actions">
-<button onclick="cycleTheme()">🎨 ธีม</button>      <button onclick="document.getElementById('guideModal').style.display='flex'">❓ คู่มือ</button>
-
-<button onclick="logoutAccount()">🔄 ออก</button>
+<button onclick="cycleTheme()">🎨 ธีม</button>
 <button onclick="lockApp()">🔒 ล็อก</button>
 </div>
-</header> 
+</header>
 
 <div class="container">
-<div id="errorPanel"></div> 
-
 <div class="tabs">
-<button class="tab-btn active" id="nav-write" onclick="switchTab('write', this)">📝 เขียน</button>
-        <button class="tab-btn" id="nav-reflect" onclick="switchTab('reflect', this)">✨ สะท้อน</button>
-<button class="tab-btn" id="nav-all" onclick="switchTab('all', this)">📚 ทั้งหมด</button> 
+<button class="tab-btn active" onclick="switchTab('write', this)">✍️ เขียน</button>
+<button class="tab-btn" onclick="switchTab('list', this)">📚 บันทึก</button>
+<button class="tab-btn" onclick="switchTab('stats', this)">📊 อารมณ์</button>
+<button class="tab-btn" onclick="switchTab('settings', this)">⚙️ ตั้งค่า</button>
+</div>
 
-<button class="tab-btn" id="nav-calendar" onclick="switchTab('calendar', this)">🗓️ ปฏิทิน</button>
-<button class="tab-btn" id="nav-fav" onclick="switchTab('fav', this)">⭐ โปรด</button>
-<button class="tab-btn" id="nav-stats" onclick="switchTab('stats', this)">📊 สรุป</button>
-</div> 
-
-<div id="tab-write" class="tab-content">
+<!-- แท็บเขียนไดอารี่ -->
+<div id="tab-write" class="tab-content active">
 <div class="card">
-<div id="editBanner" style="display:none; background:#fff3e0; color:#e65100; padding:8px 12px; border-radius:10px; font-size:13px; margin-bottom:12px; font-weight:500;">
-✏️ กำลังแก้ไขบันทึกเดิม
-</div> 
-
 <div class="form-group">
-<label>📅 วันที่บันทึก</label>
+<label>วันที่</label>
 <input type="date" id="entryDate">
-</div> 
+</div>
 
 <div class="form-group">
-<label>💕 ความรู้สึกวันนี้</label>
+<label>วันนี้อารมณ์เป็นยังไง?</label>
 <div class="mood-grid" id="moodGrid">
-<div class="mood-item selected" data-mood="🥰 มีความสุข" onclick="selectMood(this)"><span>🥰</span>มีความสุข</div>
-<div class="mood-item" data-mood="😊 สดใส" onclick="selectMood(this)"><span>😊</span>สดใส</div>
-<div class="mood-item" data-mood="😐 เฉยๆ" onclick="selectMood(this)"><span>😐</span>เฉยๆ</div>
-<div class="mood-item" data-mood="😢 เศร้า" onclick="selectMood(this)"><span>😢</span>เศร้า</div>
-<div class="mood-item" data-mood="😡 หงุดหงิด" onclick="selectMood(this)"><span>😡</span>หงุดหงิด</div>
+<div class="mood-item selected" onclick="selectMood(this, '😊 มีความสุข')"><span>😊</span>มีความสุข</div>
+<div class="mood-item" onclick="selectMood(this, '🥰 อบอุ่นใจ')"><span>🥰</span>อบอุ่นใจ</div>
+<div class="mood-item" onclick="selectMood(this, '😐 เฉยๆ')"><span>😐</span>เฉยๆ</div>
+<div class="mood-item" onclick="selectMood(this, '😢 เศร้า')"><span>😢</span>เศร้า</div>
+<div class="mood-item" onclick="selectMood(this, '😤 หงุดหงิด')"><span>😤</span>หงุดหงิด</div>
 </div>
-</div> 
+</div>
 
 <div class="form-group">
-<label>📌 หัวข้อเรื่องราว</label>
-<input type="text" id="entryTitle" placeholder="วันนี้เกิดอะไรขึ้นบ้าง...">
-</div> 
+<label>หัวข้อเรื่อง</label>
+<input type="text" id="entryTitle" placeholder="ตั้งชื่อเรื่องของวันนี้...">
+</div>
 
 <div class="form-group">
-<label>✍️ เนื้อหาไดอารี่</label>
-<textarea id="entryContent" rows="5" placeholder="เขียนความลับหรือความรู้สึกของคุณที่นี่..."></textarea>
-</div> 
-        <div class="form-group" style="background: var(--input-bg); padding: 12px; border-radius: 14px; border: 1px solid var(--border);">
-          <label>🎯 เป้าหมายวันนี้ (เช็กความสำเร็จได้ภายหลัง)</label>
-          <div style="display: flex; gap: 6px; margin-bottom: 8px;">
-            <input type="text" id="newGoalInput" placeholder="เช่น อ่านหนังสือ 30 นาที..." onkeypress="if(event.key==='Enter'){event.preventDefault(); addGoalItem();}">
-            <button type="button" class="btn-song-search" onclick="addGoalItem()">+ เพิ่ม</button>
-          </div>
-          <div id="goalDraftList" style="display: flex; flex-direction: column; gap: 6px;"></div>
-        </div>
-
-<div class="form-group">
-<label>🎵 เพลงประจำวัน</label>
-<div class="song-input-row">
-<input type="text" id="entrySong" placeholder="ชื่อเพลง - ศิลปิน">
-<button type="button" class="btn-song-search" onclick="searchSongOnYouTube()">🔍 ค้นหา</button>
-</div>
-</div> 
-
-<div class="form-group">
-<label>📸 เพิ่มรูปภาพความทรงจำ</label>
-<input type="file" id="entryImage" accept="image/*" onchange="handleImageUpload(event)">
-<img id="imagePreview" class="img-preview" alt="ตัวอย่างรูปภาพ">
-</div> 
-
-<div class="form-group" style="background: var(--secondary); padding: 12px; border-radius: 14px;">
-<label style="margin-bottom: 4px;">💌 แคปซูลกาลเวลา (ล็อกถึงวันที่ - ไม่บังคับ)</label>
-<input type="date" id="unlockDate">
-<small style="color: var(--muted); font-size: 11px; display: block; margin-top: 4px;">
-*หากเลือกวันที่ในอนาคต บันทึกนี้จะถูกซ่อนไว้จนกว่าจะถึงวันที่กำหนด
-</small>
-</div> 
-<div class="form-group" style="background: var(--input-bg); padding: 12px; border-radius: 14px; border: 1px solid var(--border);">
-  <label style="margin-bottom: 4px;">👥 แชร์บันทึกนี้กับเพื่อน (ไม่บังคับ)</label>
-  <select id="shareWithFriendSelect">
-    <option value="">🔒 ส่วนตัว (ไม่แชร์)</option>
-  </select>
+<label>เรื่องราวความลับ</label>
+<textarea id="entryContent" rows="5" placeholder="เขียนสิ่งที่อยากระบายหรือจดจำไว้ตรงนี้..."></textarea>
 </div>
 
-<div class="btn-group">
-<button class="btn-primary" id="saveBtn" onclick="saveDiary()">💾 บันทึกไดอารี่</button>
-<button class="btn-cancel" id="cancelEditBtn" onclick="cancelEdit()">ยกเลิก</button>
+<button class="btn-primary" onclick="saveDiary()">💾 บันทึกไดอารี่</button>
 </div>
 </div>
-</div> 
-<div id="tab-reflect" class="tab-content" style="display: none;">
-  <div class="card">
-    <strong style="font-size: 16px; color: var(--primary); display: block; margin-bottom: 12px;">✨ พื้นที่สะท้อนคิดประจำวัน</strong>
-    
-    <div class="form-group">
-      <label>🙏 1. วันนี้มีเรื่องอะไรที่อยากขอบคุณบ้าง?</label>
-      <textarea id="reflectGrateful" rows="2" placeholder="เช่น ขอบคุณตัวเองที่ตั้งใจทำงาน, ขอบคุณเพื่อนที่รับฟัง..."></textarea>
-    </div>
 
-    <div class="form-group">
-      <label>💡 2. วันนี้ได้เรียนรู้อะไรใหม่ๆ หรือเข้าใจอะไรมากขึ้น?</label>
-      <textarea id="reflectLearned" rows="2" placeholder="บทเรียนหรือข้อคิดที่ได้จากวันนี้..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label>🌱 3. พรุ่งนี้อยากปรับปรุงหรือทำอะไรให้ดีขึ้น?</label>
-      <textarea id="reflectImprove" rows="2" placeholder="เป้าหมายเล็กๆ สำหรับวันพรุ่งนี้..."></textarea>
-    </div>
-
-    <button class="btn-primary" onclick="saveReflection()">✨ บันทึกการสะท้อนคิด</button>
-  </div>
-
-  <strong style="font-size: 14px; color: var(--muted); display: block; margin: 16px 0 8px 4px;">📜 ประวัติการสะท้อนคิดที่ผ่านมา</strong>
-  <div id="reflectionHistoryList"></div>
+<!-- แท็บรายการบันทึก -->
+<div id="tab-list" class="tab-content">
+<div id="diaryList"></div>
 </div>
 
-<div id="tab-all" class="tab-content" style="display: none;">
-<div class="search-bar">
-<input type="text" id="searchInput" placeholder="🔍 ค้นหาหัวข้อ เนื้อหา หรือชื่อเพลง..." oninput="renderAllLists()">
-<select id="moodFilter" onchange="renderAllLists()">
-<option value="all">ทุกความรู้สึก</option>
-<option value="🥰 มีความสุข">🥰 มีความสุข</option>
-<option value="😊 สดใส">😊 สดใส</option>
-<option value="😐 เฉยๆ">😐 เฉยๆ</option>
-<option value="😢 เศร้า">😢 เศร้า</option>
-<option value="😡 หงุดหงิด">😡 หงุดหงิด</option>
-</select>
-</div>
-<div id="allList"></div>
-</div> 
-
-<div id="tab-calendar" class="tab-content" style="display: none;">
-<div class="card">
-<div class="cal-header">
-<button class="cal-nav-btn" onclick="changeMonth(-1)">◀ เดือนก่อน</button>
-<strong id="calMonthTitle" style="font-size: 15px;">-</strong>
-<button class="cal-nav-btn" onclick="changeMonth(1)">เดือนถัดไป ▶</button>
-</div>
-<div class="cal-grid">
-<div class="cal-day-name">อา</div>
-<div class="cal-day-name">จ</div>
-<div class="cal-day-name">อ</div>
-<div class="cal-day-name">พ</div>
-<div class="cal-day-name">พฤ</div>
-<div class="cal-day-name">ศ</div>
-<div class="cal-day-name">ส</div>
-</div>
-<div class="cal-grid" id="calGrid"></div>
-</div>
-<div id="calendarList"></div>
-</div> 
-
-<div id="tab-fav" class="tab-content" style="display: none;">
-<div id="favList"></div>
-</div> 
-
-<div id="tab-stats" class="tab-content" style="display: none;">
-<div class="card">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-<strong style="font-size: 15px;">🎲 สุ่มความทรงจำย้อนหลัง</strong>
-<button class="cal-nav-btn" onclick="showRandomMemory()">สุ่มใหม่ 🔄</button>
-</div>
-<div id="randomMemoryBox"></div>
-</div> 
-
-<div class="card">
-<strong style="font-size: 15px; display: block; margin-bottom: 12px;">📊 สถิติความรู้สึกทั้งหมด</strong>
-<div id="moodStatsContainer"></div>
-</div> 
-
-<div class="card">
-<strong style="font-size: 15px; display: block; margin-bottom: 10px;">🎵 เพลย์ลิสต์เพลงในความทรงจำ</strong>
-<div id="songArchiveContainer"></div>
-</div>
-</div>
-</div> 
-  <!-- หน้าต่างคู่มือการใช้งาน -->
-  <div id="guideModal" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9998; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:var(--card); color:var(--text); width:100%; max-width:460px; max-height:80vh; overflow-y:auto; border-radius:20px; padding:20px; border:1px solid var(--border); box-shadow:0 10px 30px rgba(0,0,0,0.2);">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
-        <strong style="font-size:16px; color:var(--primary);">📖 คู่มือการใช้งานไดอารี่ความลับ</strong>
-        <button onclick="document.getElementById('guideModal').style.display='none'" style="border:none; background:var(--secondary); color:var(--text); border-radius:8px; padding:4px 10px; cursor:pointer;">✕ ปิด</button>
-      </div>
-      <div style="font-size:13px; line-height:1.6; display:flex; flex-direction:column; gap:10px;">
-        <div><strong>🔒 1. การเข้าสู่ระบบและเปลี่ยนบัญชี:</strong><br>พิมพ์ชื่อบัญชีและรหัส PIN 4 หลัก (หากเป็นชื่อใหม่ ระบบจะสร้างบัญชีให้อัตโนมัติ) กด <strong>🔄 ออก</strong> เพื่อสลับบัญชี หรือ <strong>🔒 ล็อก</strong> เพื่อพักหน้าจอ</div>
-        <div><strong>📝 2. การเขียนและแก้ไขบันทึก:</strong><br>เลือกวันที่ อารมณ์ พิมพ์เรื่องราว แนบรูปภาพ และกดปุ่ม <strong>✏️</strong> ที่การ์ดบันทึกเพื่อกลับมาแก้ไขย้อนหลังได้เสมอ</div>
-        <div><strong>🎯 3. เป้าหมายประจำวัน:</strong><br>พิมพ์สิ่งที่อยากทำแล้วกด <strong>+ เพิ่ม</strong> จากนั้นสามารถกดติ๊กถูก ✅ บนการ์ดบันทึกในหน้า <strong>ทั้งหมด</strong> เพื่อเช็กความสำเร็จได้ทันที</div>
-        <div><strong>💌 4. แคปซูลกาลเวลา:</strong><br>เลือกวันที่ในอนาคตตรงช่อง <em>"ล็อกถึงวันที่"</em> ระบบจะซ่อนเนื้อหาไว้จนกว่าจะถึงวันที่กำหนดถึงจะเปิดอ่านได้</div>
-        <div><strong>🎵 5. เพลงประจำวัน & เพลย์ลิสต์:</strong><br>กด <strong>🔍 ค้นหา</strong> เพื่อหาเพลงบน YouTube และกดที่แถบชื่อเพลงในการ์ดเพื่อเปิดฟังย้อนหลัง</div>
-        <div><strong>🗓️ 6. ปฏิทิน & 📊 สรุปสถิติ:</strong><br>ดูภาพรวมอารมณ์รายเดือนผ่านปฏิทินอีโมจิ สุ่มอ่านความทรงจำเก่า และดูกราฟสถิติความรู้สึกได้ในแท็บ <strong>📊 สรุป</strong></div>
-      </div>
-    </div>
-  </div>
-<!-- ปุ่มลอยด้านล่างสุด -->
-<div style="position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 90;">
-  <button type="button" onclick="openFriendsModal()" style="background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.18); display: flex; align-items: center; gap: 6px;">
-    👥 เพื่อน & แชร์
-  </button>
-</div>
-
-<!-- หน้าต่างจัดการเพื่อน -->
-<div id="friendsModal" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9998; align-items:center; justify-content:center; padding:16px;">
-  <div style="background:var(--card); color:var(--text); width:100%; max-width:420px; border-radius:20px; padding:20px; border:1px solid var(--border); box-shadow:0 10px 30px rgba(0,0,0,0.2);">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
-      <strong style="font-size:16px; color:var(--primary);">👥 จัดการเพื่อน & แชร์ไดอารี่</strong>
-      <button type="button" onclick="document.getElementById('friendsModal').style.display='none'" style="border:none; background:var(--secondary); color:var(--text); border-radius:8px; padding:4px 10px; cursor:pointer;">✕ ปิด</button>
-    </div>
-
-    <div style="background:var(--secondary); padding:10px 12px; border-radius:12px; font-size:13px; margin-bottom:14px;">
-      ไอดีบัญชีของคุณ: <strong id="myAccountIdDisplay" style="color:var(--primary);">-</strong>
-    </div>
-
-    <div style="display:flex; gap:6px; margin-bottom:14px;">
-      <input type="text" id="addFriendInput" placeholder="พิมพ์ชื่อบัญชีเพื่อน (เช่น mind)...">
-      <button type="button" class="btn-song-search" onclick="addFriend()">+ เพิ่ม</button>
-    </div>
-
-    <div style="font-size:13px; font-weight:600; margin-bottom:8px;">รายชื่อเพื่อนของคุณ:</div>
-    <div id="friendsListContainer" style="max-height:200px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
-  </div>
-</div>
-
-<script>
-const SUPABASE_URL = 'https://' + 'fwrwerqthbyiqaoptnsd' + '.supabase.co/rest/v1/diaries';
-const SUPABASE_KEY = 'sb_publishable_sJ32e2CoLbHbPjitUxuRxQ_6XprSAAV'; 
-
-const headers = {
-'apikey': SUPABASE_KEY,
-'Authorization': 'Bearer ' + SUPABASE_KEY,
-'Content-Type': 'application/json',
-'Prefer': 'return=representation'
-}; 
-
-let allDiaries = new Array();
-let selectedMood = '🥰 มีความสุข';
-let base64Image = '';
-let currentPinInput = '';
-let currentOwnerKey = '';
-let currentDisplayName = '';
-let editingDiaryId = null; 
-    let currentGoals = new Array();
-
-    function addGoalItem() {
-      const input = document.getElementById('newGoalInput');
-      const text = input.value.trim();
-      if (!text) return;
-      currentGoals.push({ text: text, done: false });
-      input.value = '';
-      renderGoalDrafts();
-    }
-
-    function removeGoalItem(index) {
-      currentGoals.splice(index, 1);
-      renderGoalDrafts();
-    }
-
-    function renderGoalDrafts() {
-      const box = document.getElementById('goalDraftList');
-      box.innerHTML = '';
-      currentGoals.forEach((g, idx) => {
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:var(--secondary); padding:6px 10px; border-radius:8px; font-size:13px;';
-        row.innerHTML = '<span>🎯 ' + g.text + '</span>' +
-          '<button type="button" onclick="removeGoalItem(' + idx + ')" style="border:none; background:none; color:var(--danger); cursor:pointer; font-weight:bold;">✕</button>';
-        box.appendChild(row);
-      });
-    }
-
-    async function toggleGoalCheck(diaryId, goalIdx) {
-      const item = allDiaries.find(d => d.id === diaryId);
-      if (!item) return;
-
-      let raw = item.content || '';
-      const goalTagStart = raw.indexOf('[GOALS:');
-      if (goalTagStart === -1) return;
-
-      const goalTagEnd = raw.indexOf(']\n', goalTagStart);
-      const jsonStr = raw.slice(goalTagStart + 7, goalTagEnd);
-      const goals = JSON.parse(jsonStr);
-
-      if (goals.at(goalIdx)) {
-        goals.at(goalIdx).done = !goals.at(goalIdx).done;
-      }
-
-      const updatedContent = raw.slice(0, goalTagStart) + '[GOALS:' + JSON.stringify(goals) + ']\n' + raw.slice(goalTagEnd + 2);
-
-      try {
-        const res = await fetch(SUPABASE_URL + '?id=eq.' + diaryId, {
-          method: 'PATCH',
-          headers: headers,
-          body: JSON.stringify({ content: updatedContent })
-        });
-        if (!res.ok) throw new Error(await res.text());
-        await fetchDiaries();
-      } catch (err) {
-        showError(err.message);
-      }
-    }
-
-let calYear = new Date().getFullYear();
-let calMonth = new Date().getMonth();
-let selectedCalDate = new Date().toISOString().slice(0, 10); 
-
-const themes = new Array('', 'theme-blue', 'theme-purple', 'theme-dark');
-let currentThemeIdx = parseInt(localStorage.getItem('diary_theme_idx') || '0');
-applyTheme(); 
-
-function applyTheme() {
-document.body.className = themes.at(currentThemeIdx) || '';
-} 
-
-function cycleTheme() {
-currentThemeIdx = (currentThemeIdx + 1) % themes.length;
-localStorage.setItem('diary_theme_idx', currentThemeIdx);
-applyTheme();
-} 
-
-document.getElementById('entryDate').valueAsDate = new Date();
-initLock(); 
-
-function initLock() {
-const lastUser = localStorage.getItem('diary_last_user') || '';
-document.getElementById('usernameInput').value = lastUser;
-} 
-
-function updateDots() {
-const dots = document.querySelectorAll('#pinDots .dot');
-dots.forEach((dot, idx) => {
-dot.classList.toggle('filled', idx < currentPinInput.length);
-});
-} 
-
-function pressNum(num) {
-const username = document.getElementById('usernameInput').value.trim();
-if (!username) {
-document.getElementById('pinError').innerText = 'กรุณาพิมพ์ชื่อบัญชีด้านบนก่อนกดรหัส';
-document.getElementById('usernameInput').focus();
-return;
-} 
-
-if (currentPinInput.length >= 4) return;
-currentPinInput += num;
-updateDots();
-document.getElementById('pinError').innerText = ''; 
-
-if (currentPinInput.length === 4) {
-setTimeout(verifyAccountAndPin, 150);
-}
-} 
-
-function deletePin() {
-currentPinInput = currentPinInput.slice(0, -1);
-updateDots();
-} 
-
-function clearPin() {
-currentPinInput = '';
-updateDots();
-} 
-
-async function verifyAccountAndPin() {
-  const rawName = document.getElementById('usernameInput').value.trim();
-  const normalizedName = rawName.toLowerCase();
-  const storageKey = 'diary_pin_' + normalizedName;
-  const savedPin = localStorage.getItem(storageKey);
-
-  try {
-    // เช็กบน Supabase ว่ามีชื่อบัญชีนี้ (ขึ้นต้นด้วย normalizedName_) ถูกสร้างไว้หรือยัง
-    const res = await fetch(SUPABASE_URL + '?owner=ilike.' + encodeURIComponent(normalizedName + '_%') + '&select=owner&limit=1', { headers: headers });
-    const existingAccounts = await res.json();
-    const targetOwnerKey = normalizedName + '_' + currentPinInput;
-
-    if (existingAccounts && existingAccounts.length > 0) {
-      // มีชื่อบัญชีนี้อยู่ในระบบแล้ว -> เช็กว่า owner_key (ชื่อ_PIN) ตรงกับที่มีอยู่ไหม
-      const exactRes = await fetch(SUPABASE_URL + '?owner=eq.' + encodeURIComponent(targetOwnerKey) + '&select=id&limit=1', { headers: headers });
-      const exactData = await exactRes.json();
-
-      if ((!exactData || exactData.length === 0) && savedPin !== currentPinInput) {
-        document.getElementById('pinError').innerText = '❌ ชื่อบัญชี "' + rawName + '" มีผู้ใช้งานแล้ว หรือรหัส PIN ไม่ถูกต้อง';
-        clearPin();
-        return;
-      }
-      localStorage.setItem(storageKey, currentPinInput);
-    } else if (!savedPin) {
-      localStorage.setItem(storageKey, currentPinInput);
-      alert('สร้างบัญชี "' + rawName + '" และตั้งรหัส PIN เรียบร้อยแล้ว!');
-    } else if (savedPin !== currentPinInput) {
-      document.getElementById('pinError').innerText = '❌ รหัส PIN ของบัญชีนี้ไม่ถูกต้อง';
-      clearPin();
-      return;
-    }
-
-    localStorage.setItem('diary_last_user', rawName);
-    currentDisplayName = rawName;
-    currentOwnerKey = targetOwnerKey;
-
-    document.getElementById('currentUserBadge').innerText = '👤 บัญชี: ' + currentDisplayName;
-    clearPin();
-    document.getElementById('lockScreen').style.display = 'none';
-    loadFriends();
-    fetchDiaries();
-  } catch (err) {
-    showError('ตรวจสอบบัญชีไม่สำเร็จ: ' + err.message);
-}
-
-function lockApp() {
-clearPin();
-document.getElementById('lockScreen').style.display = 'flex';
-} 
-
-function logoutAccount() {
-if (confirm('ต้องการออกจากบัญชีปัจจุบันเพื่อสลับผู้ใช้งานใช่หรือไม่?')) {
-clearPin();
-document.getElementById('usernameInput').value = '';
-document.getElementById('lockScreen').style.display = 'flex';
-}
-} 
-
-function showError(msg) {
-const panel = document.getElementById('errorPanel');
-panel.style.display = 'block';
-panel.innerText = '⚠️ เกิดข้อผิดพลาด: ' + msg;
-} 
-
-function hideError() {
-document.getElementById('errorPanel').style.display = 'none';
-} 
-
-function switchTab(tabName, btn) {
-document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-if (btn) btn.classList.add('active');
-document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
-document.getElementById('tab-' + tabName).style.display = 'block';
-if (tabName !== 'write') {
-fetchDiaries();
-}
-} 
-
-function selectMood(el) {
-document.querySelectorAll('.mood-item').forEach(m => m.classList.remove('selected'));
-el.classList.add('selected');
-selectedMood = el.getAttribute('data-mood');
-} 
-
-function searchSongOnYouTube() {
-const query = document.getElementById('entrySong').value.trim();
-const base = 'https://youtube.com';
-const url = query
-? base + '/results?search_query=' + encodeURIComponent(query)
-: base;
-window.open(url, '_blank');
-} 
-
-function handleImageUpload(event) {
-const file = event.target.files.item(0);
-if (!file) return; 
-
-const reader = new FileReader();
-reader.onload = function(e) {
-const img = new Image();
-img.onload = function() {
-const canvas = document.createElement('canvas');
-const MAX_WIDTH = 800;
-const scaleSize = MAX_WIDTH / img.width;
-canvas.width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width;
-canvas.height = img.width > MAX_WIDTH ? img.height * scaleSize : img.height; 
-
-const ctx = canvas.getContext('2d');
-ctx.drawImage(img, 0, 0, canvas.width, canvas.height); 
-
-base64Image = canvas.toDataURL('image/jpeg', 0.7);
-const preview = document.getElementById('imagePreview');
-preview.src = base64Image;
-preview.style.display = 'block';
-};
-img.src = e.target.result;
-};
-reader.readAsDataURL(file);
-} 
-
-async function fetchDiaries() {
-  if (!currentOwnerKey) return;
-  hideError();
-  try {
-    const myPureName = currentOwnerKey.split('_')[0];
-    const queryUrl = SUPABASE_URL + '?or=(owner.eq.' + encodeURIComponent(currentOwnerKey) + ',content.ilike.*' + encodeURIComponent('[SHARED:' + myPureName + ']') + '*)&select=*&order=entry_date.desc,id.desc';
-    const res = await fetch(queryUrl, {
-      method: 'GET',
-      headers: headers
-    });
-    if (!res.ok) {
-      throw new Error('HTTP ' + res.status + ': ' + await res.text());
-    }
-    allDiaries = await res.json();
-    renderAllLists();
-  } catch (err) {
-    showError(err.message);
-  }
-}
-
-function startEditDiary(item) {
-editingDiaryId = item.id;
-document.getElementById('entryDate').value = item.entry_date;
-document.getElementById('entryTitle').value = item.title;
-document.getElementById('entrySong').value = item.song || ''; 
-
-let rawContent = item.content || '';
-let unlockVal = '';
-if (rawContent.startsWith('[LOCKED:')) {
-const endIdx = rawContent.indexOf(']');
-if (endIdx !== -1) {
-unlockVal = rawContent.slice(8, endIdx);
-rawContent = rawContent.slice(endIdx + 1).trim();
-}
-}
-document.getElementById('unlockDate').value = unlockVal;
-document.getElementById('entryContent').value = rawContent; 
-
-document.querySelectorAll('.mood-item').forEach(m => {
-if (m.getAttribute('data-mood') === item.mood) {
-selectMood(m);
-}
-}); 
-
-const preview = document.getElementById('imagePreview');
-if (item.image_url) {
-base64Image = item.image_url;
-preview.src = item.image_url;
-preview.style.display = 'block';
-} else {
-base64Image = '';
-preview.style.display = 'none';
-} 
-
-document.getElementById('editBanner').style.display = 'block';
-document.getElementById('saveBtn').innerText = '💾 อัปเดตบันทึก';
-document.getElementById('cancelEditBtn').style.display = 'block'; 
-
-switchTab('write', document.getElementById('nav-write'));
-window.scrollTo({ top: 0, behavior: 'smooth' });
-} 
-
-function cancelEdit() {
-editingDiaryId = null;
-document.getElementById('entryDate').valueAsDate = new Date();
-document.getElementById('entryTitle').value = '';
-document.getElementById('entryContent').value = '';
-document.getElementById('entrySong').value = '';
-document.getElementById('unlockDate').value = '';
-document.getElementById('entryImage').value = '';
-document.getElementById('imagePreview').style.display = 'none';
-base64Image = ''; 
-
-document.getElementById('editBanner').style.display = 'none';
-document.getElementById('saveBtn').innerText = '💾 บันทึกไดอารี่';
-document.getElementById('cancelEditBtn').style.display = 'none';
-} 
-
-async function saveDiary() {
-hideError();
-const entry_date = document.getElementById('entryDate').value;
-const title = document.getElementById('entryTitle').value.trim();
-let content = document.getElementById('entryContent').value.trim();
-const song = document.getElementById('entrySong').value.trim();
-const unlockDate = document.getElementById('unlockDate').value; 
-
-if (!entry_date || !title || !content) {
-alert('กรุณากรอกวันที่ หัวข้อ และเนื้อหาไดอารี่ให้ครบถ้วนครับ');
-return;
-} 
-    const sharedFriend = document.getElementById('shareWithFriendSelect')?.value || '';
-    if (sharedFriend) {
-      content = '[SHARED:' + sharedFriend + ']\n' + content;
-    }
-
-if (unlockDate) {
-content = '[LOCKED:' + unlockDate + ']\n' + content;
-} 
-   if (currentGoals.length > 0) {
-     content = '[GOALS:' + JSON.stringify(currentGoals) + ']\n' + content;
-   }
-
-const btn = document.getElementById('saveBtn');
-btn.disabled = true;
-btn.innerText = editingDiaryId ? '⏳ กำลังอัปเดต...' : '⏳ กำลังบันทึก...'; 
-
-const payload = {
-owner: currentOwnerKey,
-entry_date: entry_date,
-mood: selectedMood,
-title: title,
-content: content,
-song: song || null,
-image_url: base64Image || null
-}; 
-
-try {
-let res;
-if (editingDiaryId) {
-res = await fetch(SUPABASE_URL + '?id=eq.' + editingDiaryId, {
-method: 'PATCH',
-headers: headers,
-body: JSON.stringify(payload)
-});
-} else {
-payload.is_favorite = false;
-res = await fetch(SUPABASE_URL, {
-method: 'POST',
-headers: headers,
-body: JSON.stringify(payload)
-});
-} 
-
-if (!res.ok) {
-throw new Error('HTTP ' + res.status + ': ' + await res.text());
-} 
-
-const wasEditing = editingDiaryId !== null;
-cancelEdit(); 
-
-alert(wasEditing ? 'แก้ไขบันทึกเรียบร้อยแล้ว! ✨' : 'บันทึกไดอารี่เรียบร้อยแล้ว! 💖');
-await fetchDiaries(); 
-
-if (wasEditing) {
-switchTab('all', document.getElementById('nav-all'));
-}
-} catch (err) {
-showError(err.message);
-} finally {
-btn.disabled = false;
-btn.innerText = '💾 บันทึกไดอารี่';
-}
-}
-    async function toggleFavorite(id, currentStatus) {
-      hideError();
-      try {
-        const res = await fetch(SUPABASE_URL + '?id=eq.' + id, {
-          method: 'PATCH',
-          headers: headers,
-          body: JSON.stringify({ is_favorite: !currentStatus })
-        });
-        if (!res.ok) throw new Error(await res.text());
-        await fetchDiaries();
-      } catch (err) {
-        showError(err.message);
-      }
-    }
-
-    async function deleteDiary(id) {
-      if (!confirm('ต้องการลบบันทึกหน้านี้ใช่หรือไม่?')) return;
-      hideError();
-      try {
-        const res = await fetch(SUPABASE_URL + '?id=eq.' + id, {
-          method: 'DELETE',
-          headers: headers
-        });
-        if (!res.ok) throw new Error(await res.text());
-        await fetchDiaries();
-      } catch (err) {
-        showError(err.message);
-      }
-    }
-
-    function createDiaryCardHTML(item) {
-      const card = document.createElement('div');
-      card.className = 'diary-item';
-
-      const header = document.createElement('div');
-      header.className = 'diary-header';
-
-      const dateSpan = document.createElement('span');
-      dateSpan.className = 'diary-date';
-      dateSpan.textContent = '📅 ' + item.entry_date + ' | ' + item.mood;
-
-      const actions = document.createElement('div');
-      actions.className = 'diary-actions';
-
-      const favBtn = document.createElement('button');
-      favBtn.className = 'icon-btn';
-      favBtn.title = 'รายการโปรด';
-      favBtn.textContent = item.is_favorite ? '⭐' : '☆';
-      favBtn.onclick = () => toggleFavorite(item.id, item.is_favorite);
-
-      const editBtn = document.createElement('button');
-      editBtn.className = 'icon-btn';
-      editBtn.title = 'แก้ไขบันทึก';
-      editBtn.textContent = '✏️';
-      editBtn.onclick = () => startEditDiary(item);
-
-      const delBtn = document.createElement('button');
-      delBtn.className = 'icon-btn';
-      delBtn.title = 'ลบ';
-      delBtn.textContent = '🗑️';
-      delBtn.onclick = () => deleteDiary(item.id);
-
-      actions.append(favBtn, editBtn, delBtn);
-      header.append(dateSpan, actions);
-  const isMine = item.owner === currentOwnerKey;
-  if (!isMine) actions.style.display = 'none'; // ซ่อนปุ่มแก้ไข/ลบ ถ้าเป็นบันทึกที่เพื่อนแชร์มา
-
-  const sharedMatch = (item.content || '').match(/\[SHARED:([^\]]+)\]/);
-  if (sharedMatch) {
-    const shareBadge = document.createElement('span');
-    shareBadge.style.cssText = 'font-size:11px; padding:4px 10px; border-radius:20px; font-weight:600; background:var(--secondary); color:var(--primary);';
-    if (isMine) {
-      shareBadge.textContent = '📤 แชร์กับ: ' + sharedMatch[1];
-    } else {
-      const friendName = item.owner.split('_')[0];
-      shareBadge.textContent = '💌 จากเพื่อน: ' + friendName;
-      shareBadge.style.background = '#fce4ec';
-      shareBadge.style.color = '#c2185b';
-    }
-    header.insertBefore(shareBadge, actions);
-  }
-
-      const titleDiv = document.createElement('div');
-      titleDiv.className = 'diary-title';
-      titleDiv.textContent = item.title;
-
-      card.append(header, titleDiv);
-
-      let rawContent = item.content || '';
-              rawContent = rawContent
-    .replace(/\[PIN:\d{4}\]\n?/g, '')
-    .replace(/\[SHARED:[^\]]+\]\n?/g, '')
-    .replace(/\[REFLECT\]\n?/g, '');
-
-      let unlockDateStr = '';
-      if (rawContent.startsWith('[LOCKED:')) {
-        const endIdx = rawContent.indexOf(']');
-        if (endIdx !== -1) {
-          unlockDateStr = rawContent.slice(8, endIdx);
-          rawContent = rawContent.slice(endIdx + 1).trim();
-        }
-      }
-
-      const todayStr = new Date().toLocaleDateString('en-CA');
-      const isLocked = unlockDateStr && todayStr < unlockDateStr;
-
-      if (isLocked) {
-        const lockBox = document.createElement('div');
-        lockBox.style.cssText = 'background: var(--secondary); padding: 16px; border-radius: 12px; text-align: center; margin-top: 8px; border: 1px dashed var(--primary);';
-        lockBox.innerHTML = '<div style="font-size: 24px; margin-bottom: 4px;">💌🔒</div>' +
-          '<div style="font-size: 13px; font-weight: 600; color: var(--primary);">แคปซูลกาลเวลาถูกปิดผนึกไว้</div>' +
-          '<div style="font-size: 12px; color: var(--muted); margin-top: 2px;">จะเปิดอ่านได้ในวันที่ ' + unlockDateStr + '</div>';
-        card.appendChild(lockBox);
-        return card;
-      }
-
-      if (unlockDateStr) {
-        const badge = document.createElement('div');
-        badge.style.cssText = 'font-size: 11px; color: var(--primary); margin-bottom: 6px; font-weight: 500;';
-        badge.textContent = '🔓 ปลดล็อกแคปซูลกาลเวลาแล้ว (กำหนดเปิด: ' + unlockDateStr + ')';
-        card.appendChild(badge);
-      }
-      let parsedGoals = new Array();
-      if (rawContent.startsWith('[GOALS:')) {
-        const gEnd = rawContent.indexOf(']\n');
-        if (gEnd !== -1) {
-          try { parsedGoals = JSON.parse(rawContent.slice(7, gEnd)); } catch(e) {}
-          rawContent = rawContent.slice(gEnd + 2);
-        }
-      }
-
-      const contentDiv = document.createElement('div');
-      contentDiv.className = 'diary-content';
-      contentDiv.textContent = rawContent;
-      card.appendChild(contentDiv);
-      if (parsedGoals.length > 0) {
-        const goalBox = document.createElement('div');
-        goalBox.style.cssText = 'margin-top: 10px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px;';
-
-        const doneCount = parsedGoals.filter(g => g.done).length;
-        const headerText = doneCount === parsedGoals.length 
-          ? '🎉 สำเร็จครบทุกเป้าหมายแล้ว! (' + doneCount + '/' + parsedGoals.length + ')' 
-          : '🎯 เป้าหมายวันนี้ (สำเร็จ ' + doneCount + '/' + parsedGoals.length + ')';
-
-        const gTitle = document.createElement('div');
-        gTitle.style.cssText = 'font-size: 12px; font-weight: 600; color: var(--primary); margin-bottom: 6px;';
-        gTitle.textContent = headerText;
-        goalBox.appendChild(gTitle);
-
-        parsedGoals.forEach((g, idx) => {
-          const gRow = document.createElement('label');
-          gRow.style.cssText = 'display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 4px; cursor: pointer; text-decoration: ' + (g.done ? 'line-through' : 'none') + '; opacity: ' + (g.done ? '0.65' : '1') + ';';
-
-          const cb = document.createElement('input');
-          cb.type = 'checkbox';
-          cb.checked = g.done;
-          cb.style.cssText = 'width: 16px; height: 16px; accent-color: var(--primary);';
-          cb.onchange = () => toggleGoalCheck(item.id, idx);
-
-          const span = document.createElement('span');
-          span.textContent = g.text;
-
-          gRow.append(cb, span);
-          goalBox.appendChild(gRow);
-        });
-        card.appendChild(goalBox);
-      }
-
-      if (item.song) {
-        const songLink = document.createElement('a');
-        songLink.className = 'diary-song';
-        songLink.href = 'https://youtube.com/results?search_query=' + encodeURIComponent(item.song);
-        songLink.target = '_blank';
-        songLink.textContent = '🎵 ' + item.song + ' (กดฟัง ▶️)';
-        card.appendChild(songLink);
-      }
-
-      if (item.image_url) {
-        const img = document.createElement('img');
-        img.className = 'diary-photo';
-        img.src = item.image_url;
-        img.alt = 'รูปความทรงจำ';
-        card.appendChild(img);
-      }
-
-      return card;
-    }    function renderListToContainer(containerId, items, emptyText) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = '';
-      if (!items.length) {
-        const empty = document.createElement('div');
-        empty.className = 'empty-state';
-        empty.textContent = emptyText;
-        container.appendChild(empty);
-        return;
-      }
-      items.forEach(item => container.appendChild(createDiaryCardHTML(item)));
-    }
-
-    function changeMonth(delta) {
-      calMonth += delta;
-      if (calMonth < 0) {
-        calMonth = 11;
-        calYear--;
-      } else if (calMonth > 11) {
-        calMonth = 0;
-        calYear++;
-      }
-      renderCalendar();
-    }
-
-    function renderCalendar() {
-      const thaiMonths = new Array('มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม');
-      document.getElementById('calMonthTitle').innerText = thaiMonths.at(calMonth) + ' ' + (calYear + 543);
-
-      const grid = document.getElementById('calGrid');
-      grid.innerHTML = '';
-
-      const firstDay = new Date(calYear, calMonth, 1).getDay();
-      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-
-      for (let i = 0; i < firstDay; i++) {
-        const empty = document.createElement('div');
-        empty.className = 'cal-cell empty';
-        grid.appendChild(empty);
-      }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateStr = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-        const entries = allDiaries.filter(item => item.entry_date === dateStr);
-
-        const cell = document.createElement('div');
-        cell.className = 'cal-cell';
-        if (entries.length > 0) cell.classList.add('has-entry');
-        if (dateStr === selectedCalDate) cell.classList.add('selected-day');
-
-        const dayNum = document.createElement('div');
-        dayNum.textContent = d;
-        cell.appendChild(dayNum);
-
-        if (entries.length > 0) {
-          const emoji = document.createElement('div');
-          emoji.className = 'cal-emoji';
-          emoji.textContent = entries.at(0).mood.split(' ').at(0);
-          cell.appendChild(emoji);
-        }
-
-        cell.onclick = () => {
-          selectedCalDate = dateStr;
-          renderCalendar();
-          renderListToContainer('calendarList', entries, 'ไม่มีบันทึกในวันที่ ' + d + ' ' + thaiMonths.at(calMonth) + ' 🗓️');
-        };
-
-        grid.appendChild(cell);
-      }
-
-      const initialEntries = allDiaries.filter(item => item.entry_date === selectedCalDate);
-      renderListToContainer('calendarList', initialEntries, 'กดเลือกวันที่บนปฏิทินเพื่อดูบันทึกย้อนหลัง 🗓️');
-    }
-
-    function showRandomMemory() {
-      const box = document.getElementById('randomMemoryBox');
-      box.innerHTML = '';
-      if (!allDiaries.length) {
-        box.innerHTML = '<div class="empty-state" style="padding:16px;">ยังไม่มีบันทึกให้สุ่ม</div>';
-        return;
-      }
-      const randItem = allDiaries.at(Math.floor(Math.random() * allDiaries.length));
-      box.appendChild(createDiaryCardHTML(randItem));
-    }
-
-    function renderStatsAndSongs() {
-      const statsBox = document.getElementById('moodStatsContainer');
-      statsBox.innerHTML = '';
-      if (!allDiaries.length) {
-        statsBox.innerHTML = '<div class="empty-state" style="padding:16px;">ยังไม่มีข้อมูลสถิติ</div>';
-      } else {
-        const moods = new Array('🥰 มีความสุข', '😊 สดใส', '😐 เฉยๆ', '😢 เศร้า', '😡 หงุดหงิด');
-        const total = allDiaries.length;
-        moods.forEach(m => {
-          const count = allDiaries.filter(d => d.mood === m).length;
-          const pct = Math.round((count / total) * 100);
-          const row = document.createElement('div');
-          row.className = 'stat-row';
-
-          const labelDiv = document.createElement('div');
-          labelDiv.className = 'stat-label';
-          labelDiv.innerHTML = '<span>' + m + '</span><span>' + count + ' วัน (' + pct + '%)</span>';
-
-          const barBg = document.createElement('div');
-          barBg.className = 'stat-bar-bg';
-
-          const barFill = document.createElement('div');
-          barFill.className = 'stat-bar-fill';
-          barFill.style.width = pct + '%';
-
-          barBg.appendChild(barFill);
-          row.append(labelDiv, barBg);
-          statsBox.appendChild(row);
-        });
-      }
-
-      const songBox = document.getElementById('songArchiveContainer');
-      songBox.innerHTML = '';
-      const withSongs = allDiaries.filter(d => d.song);
-      if (!withSongs.length) {
-        songBox.innerHTML = '<div class="empty-state" style="padding:16px;">ยังไม่มีเพลงที่บันทึกไว้</div>';
-      } else {
-        withSongs.forEach(d => {
-          const item = document.createElement('div');
-          item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); gap:8px;';
-
-          const infoDiv = document.createElement('div');
-          const titleDiv = document.createElement('div');
-          titleDiv.style.cssText = 'font-size:14px; font-weight:500;';
-          titleDiv.textContent = '🎵 ' + d.song;
-
-          const subDiv = document.createElement('div');
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
-subDiv.style.cssText = 'font-size:11px; color:var(--muted);';
-subDiv.textContent = d.entry_date + ' • ' + d.mood; 
-
-infoDiv.append(titleDiv, subDiv); 
-
-const playLink = document.createElement('a');
-playLink.href = 'https://youtube.com/results?search_query=' + encodeURIComponent(d.song);
-playLink.target = '_blank';
-playLink.className = 'cal-nav-btn';
-playLink.style.cssText = 'text-decoration:none; font-size:12px;';
-playLink.textContent = 'ฟัง ▶️'; 
-
-item.append(infoDiv, playLink);
-songBox.appendChild(item);
-});
-}
-} 
-
-function updateWritingStreak() {
-const badge = document.getElementById('currentUserBadge');
-if (!allDiaries.length) {
-badge.innerText = '👤 บัญชี: ' + currentDisplayName + ' • 🔥 0 วันติด';
-return;
-} 
-
-const uniqueDates = Array.from(new Set(allDiaries.map(d => d.entry_date))).sort().reverse();
-const today = new Date();
-const todayStr = today.toLocaleDateString('en-CA'); 
-
-const yesterday = new Date(today);
-yesterday.setDate(yesterday.getDate() - 1);
-const yesterdayStr = yesterday.toLocaleDateString('en-CA'); 
-
-let streak = 0;
-let checkDate = null; 
-
-if (uniqueDates.at(0) === todayStr) {
-checkDate = new Date(today);
-} else if (uniqueDates.at(0) === yesterdayStr) {
-checkDate = new Date(yesterday);
-} 
-
-if (checkDate) {
-while (true) {
-const targetStr = checkDate.toLocaleDateString('en-CA');
-if (uniqueDates.includes(targetStr)) {
-streak++;
-checkDate.setDate(checkDate.getDate() - 1);
-} else {
-break;
-}
-}
-} 
-
-badge.innerText = '👤 บัญชี: ' + currentDisplayName + ' • 🔥 ' + streak + ' วันติด';
-} 
-
-function renderAllLists() {
-  updateWritingStreak();
-
-  const searchText = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
-  const moodFilter = document.getElementById('moodFilter')?.value || 'all';
-
-  const normalDiaries = allDiaries.filter(d => d.mood !== '✨ สะท้อนคิด' && !(d.content || '').includes('[REFLECT]'));
-  const reflectDiaries = allDiaries.filter(d => d.mood === '✨ สะท้อนคิด' || (d.content || '').includes('[REFLECT]'));
-
-  const searchedDiaries = normalDiaries.filter(d => {
-    const matchText = !searchText ||
-      (d.title && d.title.toLowerCase().includes(searchText)) ||
-      (d.content && d.content.toLowerCase().includes(searchText)) ||
-      (d.song && d.song.toLowerCase().includes(searchText));
-
-    const matchMood = (moodFilter === 'all') || (d.mood === moodFilter);
-    return matchText && matchMood;
-  });
-
-  const emptyMsg = (searchText || moodFilter !== 'all')
-    ? 'ไม่พบบันทึกที่ตรงกับคำค้นหา 🔍'
-    : 'ยังไม่มีบันทึกไดอารี่ของบัญชีนี้ เริ่มเขียนเรื่องราวแรกได้เลย 📝';
-
-  renderListToContainer('allList', searchedDiaries, emptyMsg);
-  renderListToContainer('reflectionHistoryList', reflectDiaries, '✨ ยังไม่มีประวัติการสะท้อนคิด เริ่มเขียนด้านบนได้เลย!');
-  renderCalendar();
-
-  const favItems = normalDiaries.filter(d => d.is_favorite);
-  renderListToContainer('favList', favItems, 'ยังไม่มีรายการโปรด กดรูปดาว ⭐ ที่บันทึกที่ชอบเพื่อเก็บไว้ที่นี่');
-
-  showRandomMemory();
-  renderStatsAndSongs();
-}
-
-let myFriends = [];
-
-function openFriendsModal() {
-  document.getElementById('myAccountIdDisplay').innerText = currentDisplayName || '-';
-  renderFriendsUI();
-  document.getElementById('friendsModal').style.display = 'flex';
-}
-
-function loadFriends() {
-  const saved = localStorage.getItem('diary_friends_' + currentOwnerKey);
-  myFriends = saved ? JSON.parse(saved) : [];
-  updateShareDropdown();
-}
-
-function saveFriends() {
-  localStorage.setItem('diary_friends_' + currentOwnerKey, JSON.stringify(myFriends));
-  renderFriendsUI();
-  updateShareDropdown();
-}
-
-async function addFriend() {
-  const input = document.getElementById('addFriendInput');
-  const friendRaw = input.value.trim();
-  const friendKey = friendRaw.toLowerCase();
-  const myPureName = currentOwnerKey.split('_')[0];
-
-  if (!friendKey) return alert('กรุณาพิมพ์ชื่อบัญชีเพื่อนครับ');
-  if (friendKey === myPureName) return alert('ไม่สามารถเพิ่มตัวเองเป็นเพื่อนได้ครับ');
-  if (myFriends.some(f => f.key === friendKey)) return alert('มีเพื่อนคนนี้อยู่ในรายชื่อแล้วครับ');
-
-  try {
-    const res = await fetch(SUPABASE_URL + '?owner=ilike.' + encodeURIComponent(friendKey + '_%') + '&select=owner&limit=1', { headers: headers });
-    const data = await res.json();
-    if (!data || data.length === 0) {
-      if (!confirm('ไม่พบประวัติการบันทึกของ "' + friendRaw + '" ในระบบ ต้องการเพิ่มไว้ล่วงหน้าไหมครับ?')) return;
-    }
-
-    myFriends.push({ key: friendKey, name: friendRaw });
-    saveFriends();
-    input.value = '';
-  } catch (err) {
-    alert('ตรวจสอบชื่อเพื่อนไม่สำเร็จ: ' + err.message);
-  }
-}
-
-function removeFriend(friendKey) {
-  if (!confirm('ต้องการลบเพื่อนคนนี้ออกจากรายการใช่ไหมครับ?')) return;
-  myFriends = myFriends.filter(f => f.key !== friendKey);
-  saveFriends();
-}
-
-function renderFriendsUI() {
-  const box = document.getElementById('friendsListContainer');
-  if (!box) return;
-  if (myFriends.length === 0) {
-    box.innerHTML = '<div style="text-align:center; color:var(--muted); padding:16px; font-size:13px;">ยังไม่มีรายชื่อเพื่อน ลองเพิ่มชื่อบัญชีเพื่อนด้านบนเลย!</div>';
-    return;
-  }
-  box.innerHTML = myFriends.map(function(f) {
-    return '<div style="display:flex; justify-content:space-between; align-items:center; background:var(--input-bg); padding:8px 12px; border-radius:12px; border:1px solid var(--border);">' +
-      '<span style="font-size:14px; font-weight:500;">👤 ' + f.name + '</span>' +
-      '<button type="button" onclick="removeFriend(\'' + f.key + '\')" style="border:none; background:#ffebee; color:var(--danger); border-radius:8px; padding:4px 10px; font-size:12px; cursor:pointer;">ลบ</button>' +
-      '</div>';
-  }).join('');
-}
-
-function updateShareDropdown() {
-  const select = document.getElementById('shareWithFriendSelect');
-  if (!select) return;
-  const current = select.value;
-  select.innerHTML = '<option value="">🔒 ส่วนตัว (ไม่แชร์)</option>' +
-    myFriends.map(function(f) {
-      return '<option value="' + f.key + '">👥 แชร์กับ: ' + f.name + '</option>';
-    }).join('');
-  if (myFriends.some(f => f.key === current)) select.value = current;
-}
-
-async function saveReflection() {
-  const g1 = document.getElementById('reflectGrateful').value.trim();
-  const g2 = document.getElementById('reflectLearned').value.trim();
-  const g3 = document.getElementById('reflectImprove').value.trim();
-
-  if (!g1 && !g2 && !g3) return alert('กรุณากรอกข้อมูลสะท้อนคิดอย่างน้อย 1 ช่องครับ');
-
-  let textBody = '';
-  if (g1) textBody += '🙏 สิ่งที่ขอบคุณวันนี้:\n' + g1 + '\n\n';
-  if (g2) textBody += '💡 สิ่งที่ได้เรียนรู้:\n' + g2 + '\n\n';
-  if (g3) textBody += '🌱 สิ่งที่อยากทำให้ดีขึ้น:\n' + g3;
-
-  const finalContent = '[REFLECT]\n' + textBody.trim();
-
-  const payload = {
-    owner: currentOwnerKey,
-    entry_date: new Date().toISOString().slice(0, 10),
-    mood: '✨ สะท้อนคิด',
-    title: '✨ บันทึกสะท้อนคิดประจำวัน',
-    content: finalContent,
-    is_favorite: false
-  };
-
-  try {
-    const res = await fetch(SUPABASE_URL, {
-      method: 'POST',
-      headers: headers,
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) throw new Error(await res.text());
-
-    alert('✨ บันทึกการสะท้อนคิดเรียบร้อยแล้ว!');
-    document.getElementById('reflectGrateful').value = '';
-    document.getElementById('reflectLearned').value = '';
-    document.getElementById('reflectImprove').value = '';
-    await fetchDiaries();
-  } catch (err) {
-    showError(err.message);
-  }
-}
-
-</script>
-</body>
-</html>
+<!-- แท็บสถิติ -->
+<div id="tab-stats" class="tab-content">
