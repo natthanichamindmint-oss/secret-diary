@@ -1,161 +1,204 @@
 <!DOCTYPE html>
-<header>
-<div><h1>ไดอารี่ความลับของฉัน 📖</h1><span class="user-badge" id="userBadge">บัญชี: -</span></div>
-<div class="header-actions">
-<button type="button" onclick="toggleGuide()">❓ คู่มือ</button>
-<button type="button" onclick="cycleTheme()">🎨 ธีม</button>
-<button type="button" onclick="lockApp()">🔒 ล็อก</button>
-</div>
-</header>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ไดอารี่ความลับของฉัน 🔒</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root { --bg: #fdf8fa; --card: #ffffff; --primary: #e86f9a; --secondary: #f3e5f5; --text: #3d3138; --muted: #8c7a84; --border: #f0dce4; --input-bg: #fffcfd; --danger: #e53935; }
+    body.theme-blue { --bg: #f4f9fd; --card: #ffffff; --primary: #4a90e2; --secondary: #e3f2fd; --text: #2c3e50; --muted: #7f8c8d; --border: #d6eaf8; --input-bg: #f9fcff; }
+    body.theme-purple { --bg: #f8f5fc; --card: #ffffff; --primary: #8e44ad; --secondary: #f3e5f5; --text: #34283e; --muted: #857591; --border: #e8daef; --input-bg: #fcfaff; }
+    body.theme-dark { --bg: #18181b; --card: #27272a; --primary: #f472b6; --secondary: #3f3f46; --text: #f4f4f5; --muted: #a1a1aa; --border: #3f3f46; --input-bg: #1f1f23; }
+    * { box-sizing: border-box; font-family: 'Prompt', sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; max-width: 100vw; overflow-x: hidden; background-color: var(--bg); color: var(--text); transition: 0.25s; }
+    body { padding-bottom: 80px; }
+    #lockScreen { position: fixed; inset: 0; background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 100%); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; color: #3d3138; }
+    .lock-box { background: white; padding: 24px 20px; border-radius: 24px; box-shadow: 0 10px 30px rgba(232, 111, 154, 0.15); width: 100%; max-width: 350px; }
+    .user-input-box { margin: 14px 0 8px; }
+    .user-input-box input { width: 100%; padding: 10px 12px; min-height: 44px; border: 1.5px solid #f0dce4; border-radius: 12px; font-size: 15px; text-align: center; outline: none; background: #fff; color: #3d3138; }
+    .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 14px 0; }
+    .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #e86f9a; transition: 0.2s; }
+    .dot.filled { background-color: #e86f9a; }
+    .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .num-btn { height: 50px; border-radius: 16px; border: 1px solid #f0dce4; background: #fff9fb; font-size: 20px; font-weight: 500; color: #3d3138; cursor: pointer; }
+    .num-btn:active { background: #e86f9a; color: white; }
+    header { background: var(--card); padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 100; }
+    .header-title { display: flex; flex-direction: column; }
+    header h1 { margin: 0; font-size: 17px; color: var(--primary); }
+    .user-badge { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 6px; }
+    .header-actions button { background: var(--secondary); border: none; padding: 8px 10px; min-height: 40px; border-radius: 12px; font-size: 12px; color: var(--text); cursor: pointer; }
+    .container { width: 100%; max-width: 680px; margin: 0 auto; padding: 14px; }
+    #errorPanel { display: none; background: #ffebee; border: 1px solid #ef9a9a; color: var(--danger); padding: 12px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 13px; }
+    .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: var(--card); padding: 6px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 14px; }
+    .tab-btn { border: none; background: transparent; padding: 8px 2px; min-height: 44px; border-radius: 12px; font-size: 11px; color: var(--muted); cursor: pointer; font-weight: 500; }
+    .tab-btn.active { background: var(--primary); color: white; }
+    .card { background: var(--card); border-radius: 20px; padding: 16px; border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.02); margin-bottom: 14px; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--text); }
+    input[type="text"], input[type="date"], input[type="file"], select, textarea { width: 100%; padding: 10px 12px; min-height: 44px; border: 1px solid var(--border); border-radius: 12px; font-size: 15px; background: var(--input-bg); outline: none; color: var(--text); }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    .song-input-row, .search-bar, .btn-group { display: flex; gap: 8px; }
+    .search-bar { margin-bottom: 14px; }
+    .search-bar input { flex: 2; background: var(--card); }
+    .search-bar select { flex: 1; background: var(--card); min-width: 120px; }
+    .btn-song-search, .cal-nav-btn { background: var(--secondary); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+    .mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .mood-item { border: 1px solid var(--border); border-radius: 14px; padding: 8px 4px; min-height: 58px; text-align: center; cursor: pointer; background: var(--input-bg); font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .mood-item span { font-size: 20px; margin-bottom: 2px; }
+    .mood-item.selected { border-color: var(--primary); background: var(--secondary); font-weight: 600; }
+    .img-preview { max-width: 100%; max-height: 220px; border-radius: 12px; margin-top: 8px; display: none; object-fit: cover; }
+    .btn-primary { flex: 1; width: 100%; padding: 12px; min-height: 48px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 500; cursor: pointer; }
+    .btn-primary:disabled { opacity: 0.6; }
+    .btn-cancel { padding: 12px 16px; min-height: 48px; background: var(--secondary); color: var(--text); border: 1px solid var(--border); border-radius: 14px; font-size: 15px; cursor: pointer; display: none; }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-day-name { font-size: 11px; color: var(--muted); font-weight: 600; padding-bottom: 6px; }
+    .cal-cell { aspect-ratio: 1 / 1.1; border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; background: var(--input-bg); }
+    .cal-cell.empty { border: none; background: transparent; cursor: default; }
+    .cal-cell.has-entry { background: var(--secondary); border-color: var(--primary); font-weight: 600; }
+    .cal-cell.selected-day { outline: 2px solid var(--primary); }
+    .cal-emoji { font-size: 15px; line-height: 1.2; }
+    .stat-row { margin-bottom: 10px; }
+    .stat-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .stat-bar-bg { width: 100%; height: 10px; background: var(--secondary); border-radius: 10px; overflow: hidden; }
+    .stat-bar-fill { height: 100%; background: var(--primary); border-radius: 10px; transition: width 0.4s ease; }
+    .diary-item { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; word-break: break-word; }
+    .diary-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .diary-date { font-size: 12px; color: var(--muted); background: var(--secondary); padding: 6px 10px; border-radius: 20px; }
+    .diary-actions { display: flex; gap: 6px; }
+    .icon-btn { background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; font-size: 16px; cursor: pointer; min-width: 40px; min-height: 40px; display: flex; align-items: center; justify-content: center; color: var(--text); }
+    .diary-title { font-size: 16px; font-weight: 600; margin: 6px 0; }
+    .diary-content { font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+    .diary-song { margin-top: 10px; font-size: 12px; background: var(--secondary); color: var(--primary); padding: 6px 12px; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 500; }
+    .diary-photo { width: 100%; max-height: 300px; object-fit: cover; border-radius: 12px; margin-top: 10px; display: block; }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px; }
+    @media (max-width: 480px) { .mood-grid { grid-template-columns: repeat(3, 1fr); } .search-bar { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <div id="lockScreen">
+    <div class="lock-box">
+      <div style="font-size: 32px;">🔒</div>
+      <h2 style="margin: 6px 0 2px; font-size: 18px;">เข้าสู่ระบบไดอารี่ส่วนตัว</h2>
+      <p style="margin: 0; font-size: 12px; color: #8c7a84;">ใส่ชื่อบัญชีและรหัส PIN 4 หลักของตัวเอง</p>
+      <div class="user-input-box"><input type="text" id="usernameInput" placeholder="ตั้งชื่อบัญชี (เช่น mind)" autocomplete="off"></div>
+      <div class="pin-dots" id="pinDots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <div id="pinError" style="color: var(--danger); font-size: 12px; min-height: 18px;"></div>
+      <div class="numpad">
+        <button class="num-btn" onclick="pressNum('1')">1</button><button class="num-btn" onclick="pressNum('2')">2</button><button class="num-btn" onclick="pressNum('3')">3</button>
+        <button class="num-btn" onclick="pressNum('4')">4</button><button class="num-btn" onclick="pressNum('5')">5</button><button class="num-btn" onclick="pressNum('6')">6</button>
+        <button class="num-btn" onclick="pressNum('7')">7</button><button class="num-btn" onclick="pressNum('8')">8</button><button class="num-btn" onclick="pressNum('9')">9</button>
+        <button class="num-btn" onclick="clearPin()" style="font-size: 14px;">ล้าง</button><button class="num-btn" onclick="pressNum('0')">0</button><button class="num-btn" onclick="deletePin()" style="font-size: 16px;">⌫</button>
+      </div>
+    </div>
+  </div>
 
-<div class="container">
-<div id="errorPanel"></div>
-<div class="tabs">
-<button type="button" class="tab-btn active" onclick="switchTab('write', this)">✍️ เขียน</button>
-<button type="button" class="tab-btn" onclick="switchTab('list', this)">📚 บันทึก</button>
-<button type="button" class="tab-btn" onclick="switchTab('fav', this)">⭐ โปรด</button>
-<button type="button" class="tab-btn" onclick="switchTab('calendar', this)">📅 ปฏิทิน</button>
-<button type="button" class="tab-btn" onclick="switchTab('stats', this)">📊 สถิติ</button>
-<button type="button" class="tab-btn" onclick="switchTab('reflect', this)">🪞 สะท้อนคิด</button>
-<button type="button" class="tab-btn" onclick="switchTab('fortune', this)">🔮 เสี่ยงทาย</button>
-</div>
+  <header>
+    <div class="header-title">
+      <h1>📖 ไดอารี่ความลับ</h1>
+      <span class="user-badge" id="currentUserBadge">👤 บัญชี: -</span>
+    </div>
+    <div class="header-actions">
+      <button onclick="document.getElementById('guideModal').style.display='flex'">❓ คู่มือ</button>
+      <button onclick="cycleTheme()">🎨 ธีม</button>
+      <button onclick="logoutAccount()">🔄 ออก</button>
+      <button onclick="lockApp()">🔒 ล็อก</button>
+    </div>
+  </header>
 
-<div id="tab-write" class="tab-pane active">
-<div class="card">
-<input type="hidden" id="editId" value="">
-<div class="form-group"><label>วันที่</label><input type="date" id="entryDate"></div>
-<div class="form-group">
-<label>วันนี้อารมณ์เป็นยังไงบ้าง?</label>
-<div class="mood-grid">
-<div class="mood-item selected" data-mood="😊 มีความสุข" onclick="selectMood(this)"><span>😊</span>มีความสุข</div>
-<div class="mood-item" data-mood="🥰 คลั่งรัก" onclick="selectMood(this)"><span>🥰</span>คลั่งรัก</div>
-<div class="mood-item" data-mood="😐 เฉยๆ" onclick="selectMood(this)"><span>😐</span>เฉยๆ</div>
-<div class="mood-item" data-mood="😢 เศร้า" onclick="selectMood(this)"><span>😢</span>เศร้า</div>
-<div class="mood-item" data-mood="😡 หงุดหงิด" onclick="selectMood(this)"><span>😡</span>หงุดหงิด</div>
-</div>
-</div>
-<div class="form-group"><label>หัวข้อเรื่อง</label><input type="text" id="entryTitle" placeholder="เช่น วันนี้ไปเที่ยวคาเฟ่มา..."></div>
-<div class="form-group"><label>เรื่องราวความลับวันนี้</label><textarea id="entryContent" rows="5" placeholder="ระบายความในใจลงตรงนี้ได้เลย..."></textarea></div>
-<div class="form-group">
-<label>เพลงประจำวันนี้ (ถ้ามี)</label>
-<div class="song-input-row"><input type="text" id="entrySong" placeholder="ชื่อเพลง - ศิลปิน"><button type="button" class="btn-song-search" onclick="searchSongYT()">🔍 หาเพลง</button></div>
-</div>
-<div class="form-group">
-<label>แนบรูปภาพความทรงจำ (ไม่บังคับ)</label>
-<input type="file" id="entryPhoto" accept="image/*" onchange="previewImage(event)">
-<img id="imgPreview" class="img-preview" alt="ตัวอย่างรูปภาพ">
-</div>
-<div class="form-group" style="background: var(--secondary); padding: 12px; border-radius: 14px; border: 1px dashed var(--primary);">
-<label style="margin-bottom: 4px;">⏳ แคปซูลกาลเวลา (ตั้งวันเปิดอ่าน - ไม่ตั้งก็ได้)</label>
-<input type="date" id="entryUnlockDate">
-<small style="display:block; margin-top:4px; font-size:11px; color:var(--muted);">* หากตั้งวันที่ไว้ บันทึกและรูปภาพจะถูกล็อกจนกว่าจะถึงวันกำหนด</small>
-</div>
-<div class="btn-group">
-<button type="button" class="btn-cancel" id="cancelEditBtn" onclick="resetForm()">ยกเลิกแก้ไข</button>
-<button type="button" class="btn-primary" id="saveBtn" onclick="saveEntry()">💾 บันทึกไดอารี่</button>
-</div>
-</div>
-</div>
+  <div class="container">
+    <div id="errorPanel"></div>
+    <div class="tabs">
+      <button class="tab-btn active" id="nav-write" onclick="switchTab('write', this)">📝 เขียน</button>
+      <button class="tab-btn" id="nav-reflect" onclick="switchTab('reflect', this)">✨ สะท้อน</button>
+      <button class="tab-btn" id="nav-all" onclick="switchTab('all', this)">📚 ทั้งหมด</button>
+      <button class="tab-btn" id="nav-calendar" onclick="switchTab('calendar', this)">🗓️ ปฏิทิน</button>
+      <button class="tab-btn" id="nav-fav" onclick="switchTab('fav', this)">⭐ โปรด</button>
+      <button class="tab-btn" id="nav-stats" onclick="switchTab('stats', this)">📊 สรุป</button>
+    </div>
 
-<div id="tab-list" class="tab-pane">
-<div class="search-bar">
-<input type="text" id="searchInput" placeholder="ค้นหาข้อความหรือหัวข้อ..." oninput="renderEntries()">
-<select id="moodFilter" onchange="renderEntries()">
-<option value="">ทุกอารมณ์</option>
-<option value="😊 มีความสุข">😊 มีความสุข</option>
-<option value="🥰 คลั่งรัก">🥰 คลั่งรัก</option>
-<option value="😐 เฉยๆ">😐 เฉยๆ</option>
-<option value="😢 เศร้า">😢 เศร้า</option>
-<option value="😡 หงุดหงิด">😡 หงุดหงิด</option>
-</select>
-</div>
-<div id="diaryList"></div>
-</div>
+    <div id="tab-write" class="tab-content">
+      <div class="card">
+        <div id="editBanner" style="display:none; background:#fff3e0; color:#e65100; padding:8px 12px; border-radius:10px; font-size:13px; margin-bottom:12px; font-weight:500;">✏️ กำลังแก้ไขบันทึกเดิม</div>
+        <div class="form-group"><label>📅 วันที่บันทึก</label><input type="date" id="entryDate"></div>
+        <div class="form-group">
+          <label>💕 ความรู้สึกวันนี้</label>
+          <div class="mood-grid" id="moodGrid">
+            <div class="mood-item selected" data-mood="🥰 มีความสุข" onclick="selectMood(this)"><span>🥰</span>มีความสุข</div>
+            <div class="mood-item" data-mood="😊 สดใส" onclick="selectMood(this)"><span>😊</span>สดใส</div>
+            <div class="mood-item" data-mood="😐 เฉยๆ" onclick="selectMood(this)"><span>😐</span>เฉยๆ</div>
+            <div class="mood-item" data-mood="😢 เศร้า" onclick="selectMood(this)"><span>😢</span>เศร้า</div>
+            <div class="mood-item" data-mood="😡 หงุดหงิด" onclick="selectMood(this)"><span>😡</span>หงุดหงิด</div>
+          </div>
+        </div>
+        <div class="form-group"><label>📌 หัวข้อเรื่องราว</label><input type="text" id="entryTitle" placeholder="วันนี้เกิดอะไรขึ้นบ้าง..."></div>
+        <div class="form-group"><label>✍️ เนื้อหาไดอารี่</label><textarea id="entryContent" rows="5" placeholder="เขียนความลับหรือความรู้สึกของคุณที่นี่..."></textarea></div>
+        <div class="form-group" style="background: var(--input-bg); padding: 12px; border-radius: 14px; border: 1px solid var(--border);">
+          <label>🎯 เป้าหมายวันนี้ (เช็กความสำเร็จได้ภายหลัง)</label>
+          <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+            <input type="text" id="newGoalInput" placeholder="เช่น อ่านหนังสือ 30 นาที..." onkeypress="if(event.key==='Enter'){event.preventDefault(); addGoalItem();}">
+            <button type="button" class="btn-song-search" onclick="addGoalItem()">+ เพิ่ม</button>
+          </div>
+          <div id="goalDraftList" style="display: flex; flex-direction: column; gap: 6px;"></div>
+        </div>
+        <div class="form-group">
+          <label>🎵 เพลงประจำวัน</label>
+          <div class="song-input-row"><input type="text" id="entrySong" placeholder="ชื่อเพลง - ศิลปิน"><button type="button" class="btn-song-search" onclick="searchSongOnYouTube()">🔍 ค้นหา</button></div>
+        </div>
+        <div class="form-group"><label>📸 เพิ่มรูปภาพความทรงจำ</label><input type="file" id="entryImage" accept="image/*" onchange="handleImageUpload(event)"><img id="imagePreview" class="img-preview" alt="ตัวอย่างรูปภาพ"></div>
+        <div class="form-group" style="background: var(--secondary); padding: 12px; border-radius: 14px;">
+          <label style="margin-bottom: 4px;">💌 แคปซูลกาลเวลา (ล็อกถึงวันที่ - ไม่บังคับ)</label>
+          <input type="date" id="unlockDate">
+          <small style="color: var(--muted); font-size: 11px; display: block; margin-top: 4px;">*หากเลือกวันที่ในอนาคต บันทึกนี้จะถูกซ่อนไว้จนกว่าจะถึงวันที่กำหนด</small>
+        </div>
+        <div class="btn-group"><button class="btn-primary" id="saveBtn" onclick="saveDiary()">💾 บันทึกไดอารี่</button><button class="btn-cancel" id="cancelEditBtn" onclick="cancelEdit()">ยกเลิก</button></div>
+      </div>
+    </div>
 
-<div id="tab-fav" class="tab-pane">
-<div class="search-bar"><input type="text" id="favSearchInput" placeholder="🔍 ค้นหาในรายการโปรด..." oninput="renderFavorites()"></div>
-<div id="favList"></div>
-</div>
+    <div id="tab-reflect" class="tab-content" style="display: none;">
+      <div class="card">
+        <h3 style="margin: 0 0 12px; font-size: 16px; color: var(--primary);">✨ ทบทวนเรื่องราววันนี้</h3>
+        <div class="form-group"><label>📅 วันที่ทบทวน</label><input type="date" id="reflectDate"></div>
+        <div class="form-group"><label>🌟 1. สิ่งที่ดีที่เกิดขึ้นในวันนี้ (Good Things)</label><textarea id="reflectGood" rows="3" placeholder="วันนี้มีเรื่องดีๆ หรือเรื่องน่าภูมิใจอะไรบ้าง..."></textarea></div>
+        <div class="form-group"><label>💖 2. สิ่งที่ชอบหรือประทับใจที่สุด (Favorites)</label><textarea id="reflectLike" rows="3" placeholder="อาหารที่กิน เพลงที่ฟัง หรือคำพูดที่ชอบวันนี้..."></textarea></div>
+        <div class="form-group"><label>🌧️ 3. สิ่งที่ไม่ดี หรือเรื่องที่อยากปล่อยวาง (Not So Good)</label><textarea id="reflectBad" rows="3" placeholder="เรื่องที่ทำให้ไม่สบายใจ หรือบทเรียนที่อยากแก้ไขพรุ่งนี้..."></textarea></div>
+        <button class="btn-primary" id="saveReflectBtn" onclick="saveReflection()">💾 บันทึกการทบทวนวันนี้</button>
+      </div>
+      <div id="reflectHistoryList"></div>
+    </div>
 
-<div id="tab-calendar" class="tab-pane">
-<div class="card">
-<div class="cal-header">
-<button type="button" class="cal-nav-btn" onclick="changeMonth(-1)">◀ ก่อนหน้า</button>
-<strong id="calMonthYear"></strong>
-<button type="button" class="cal-nav-btn" onclick="changeMonth(1)">ถัดไป ▶</button>
-</div>
-<div class="cal-grid" id="calGrid"></div>
-</div>
-<div id="calDayEntries"></div>
-</div>
+    <div id="tab-all" class="tab-content" style="display: none;">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="🔍 ค้นหาหัวข้อ เนื้อหา หรือชื่อเพลง..." oninput="renderAllLists()">
+        <select id="moodFilter" onchange="renderAllLists()">
+          <option value="all">ทุกความรู้สึก</option><option value="🥰 มีความสุข">🥰 มีความสุข</option><option value="😊 สดใส">😊 สดใส</option><option value="😐 เฉยๆ">😐 เฉยๆ</option><option value="😢 เศร้า">😢 เศร้า</option><option value="😡 หงุดหงิด">😡 หงุดหงิด</option>
+        </select>
+      </div>
+      <div id="allList"></div>
+    </div>
 
-<div id="tab-stats" class="tab-pane">
-<div class="card"><h3 style="margin-top:0; font-size:16px;">สรุปอารมณ์ทั้งหมดของคุณ</h3><div id="statsContainer"></div></div>
-</div>
+    <div id="tab-calendar" class="tab-content" style="display: none;">
+      <div class="card">
+        <div class="cal-header"><button class="cal-nav-btn" onclick="changeMonth(-1)">◀ เดือนก่อน</button><strong id="calMonthTitle" style="font-size: 15px;">-</strong><button class="cal-nav-btn" onclick="changeMonth(1)">เดือนถัดไป ▶</button></div>
+        <div class="cal-grid"><div class="cal-day-name">อา</div><div class="cal-day-name">จ</div><div class="cal-day-name">อ</div><div class="cal-day-name">พ</div><div class="cal-day-name">พฤ</div><div class="cal-day-name">ศ</div><div class="cal-day-name">ส</div></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div id="calendarList"></div>
+    </div>
 
-<div id="tab-reflect" class="tab-pane">
-<div class="card">
-<h3 style="margin-top:0; font-size:16px;">🪞 สะท้อนคิดประจำวัน</h3>
-<div class="form-group"><label>วันที่</label><input type="date" id="reflectDate"></div>
-<div class="form-group"><label>💖 3 สิ่งที่รู้สึกขอบคุณในวันนี้</label><textarea id="reflectGratitude" rows="2" placeholder="เช่น ขอบคุณตัวเองที่ตั้งใจเรียน..."></textarea></div>
-<div class="form-group"><label>✨ บทเรียนหรือสิ่งที่ได้เรียนรู้</label><textarea id="reflectLesson" rows="2" placeholder="วันนี้ได้เรียนรู้อะไรใหม่ๆ บ้าง?"></textarea></div>
-<div class="form-group"><label>🎯 เป้าหมายเล็กๆ สำหรับวันพรุ่งนี้</label><input type="text" id="reflectGoal" placeholder="พรุ่งนี้อยากทำอะไรให้สำเร็จ?"></div>
-<button type="button" class="btn-primary" onclick="saveReflection()">💾 บันทึกหน้าสะท้อนคิด</button>
-</div>
-<div id="reflectList"></div>
-</div>
+    <div id="tab-fav" class="tab-content" style="display: none;"><div id="favList"></div></div>
 
-<div id="tab-fortune" class="tab-pane">
-<div class="card fortune-box">
-<div style="font-size: 28px;">💘</div>
-<h3 style="margin: 6px 0; font-size: 16px;">ดูดวงความรักประจำวัน</h3>
-<p style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">ตั้งจิตอธิษฐานแล้วกดปุ่มเพื่อเช็กดวงหัวใจวันนี้</p>
-<button type="button" class="btn-primary" onclick="checkLoveFortune()">💖 เปิดไพ่ทำนายรัก</button>
-<div id="loveResult" class="fortune-result"></div>
-</div>
-<div class="card fortune-box">
-<div style="font-size: 28px;">🎋</div>
-<h3 style="margin: 6px 0; font-size: 16px;">เขย่าเซียมซีเสี่ยงทาย</h3>
-<p style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">นึกถึงเรื่องที่อยากรู้ แล้วกดเขย่ากระบอกเซียมซี</p>
-<button type="button" class="btn-primary" onclick="drawSiamSi()">🎲 เขย่าเซียมซี</button>
-<div id="siamsiResult" class="fortune-result"></div>
-</div>
-</div>
-</div>  if (mf) entries = entries.filter(e => e.mood === mf);
-  listEl.innerHTML = entries.length ? entries.map(buildDiaryCard).join("") : '<div class="empty-state">ยังไม่มีบันทึกในหน้านี้ ✨</div>';
-}
+    <div id="tab-stats" class="tab-content" style="display: none;">
+      <div class="card"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;"><strong style="font-size: 15px;">🎲 สุ่มความทรงจำย้อนหลัง</strong><button class="cal-nav-btn" onclick="showRandomMemory()">สุ่มใหม่ 🔄</button></div><div id="randomMemoryBox"></div></div>
+      <div class="card"><strong style="font-size: 15px; display: block; margin-bottom: 12px;">📊 สถิติความรู้สึกทั้งหมด</strong><div id="moodStatsContainer"></div></div>
+      <div class="card"><strong style="font-size: 15px; display: block; margin-bottom: 10px;">🎵 เพลย์ลิสต์เพลงในความทรงจำ</strong><div id="songArchiveContainer"></div></div>
+    </div>
+  </div>
 
-function renderFavorites() {
-  const favEl = document.getElementById("favList"), kw = document.getElementById("favSearchInput").value.toLowerCase();
-  let favs = getEntries().filter(e => e.isFav).sort((a, b) => b.date.localeCompare(a.date));
-  if (kw) favs = favs.filter(e => !isCapsuleLocked(e.unlockDate) && (e.title.toLowerCase().includes(kw) || e.content.toLowerCase().includes(kw)));
-  favEl.innerHTML = favs.length ? favs.map(buildDiaryCard).join("") : '<div class="empty-state">ยังไม่มีรายการโปรด กดปุ่มดาว ☆ ที่บันทึกเพื่อเก็บไว้ดูตรงนี้นะ ⭐</div>';
-}
-
-function changeMonth(s) { calDate.setMonth(calDate.getMonth() + s); renderCalendar(); }
-
-function renderCalendar() {
-  const y = calDate.getFullYear(), m = calDate.getMonth(), mn = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
-  document.getElementById("calMonthYear").textContent = `${mn[m]} ${y + 543}`;
-  const fd = new Date(y, m, 1).getDay(), dim = new Date(y, m + 1, 0).getDate(), entries = getEntries();
-  let h = ["อา","จ","อ","พ","พฤ","ศ","ส"].map(d => `<div class="cal-day-name">${d}</div>`).join("");
-  for (let i = 0; i < fd; i++) h += `<div class="cal-cell empty"></div>`;
-  for (let d = 1; d <= dim; d++) {
-    const ds = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`, de = entries.filter(e => e.date === ds), has = de.length > 0;
-    h += `<div class="cal-cell ${has ? "has-entry" : ""}" onclick="showDayEntries('${ds}', this)"><span>${d}</span>${has ? `<span>${de[0].mood.split(" ")[0]}</span>` : ""}</div>`;
-  }
-  document.getElementById("calGrid").innerHTML = h; document.getElementById("calDayEntries").innerHTML = "";
-}
-
-function showDayEntries(ds, el) {
-  document.querySelectorAll(".cal-cell").forEach(c => c.classList.remove("selected-day")); el.classList.add("selected-day");
-  const de = getEntries().filter(e => e.date === ds), c = document.getElementById("calDayEntries");
-  c.innerHTML = de.length ? de.map(buildDiaryCard).join("") : `<div class="empty-state">ไม่มีบันทึกในวันที่ ${ds}</div>`;
-}
-
-function renderStats() {
-  const entries = getEntries(), c = document.getElementById("statsContainer");
-  if (!entries.length) { c.innerHTML = '<div class="empty-state">ยังไม่มีข้อมูลสถิติ ลองเริ่มเขียนบันทึกก่อนนะ</div>'; return; }
-  const moods = ["😊 มีความสุข", "🥰 คลั่งรัก", "😐 เฉยๆ", "😢 เศร้า", "😡 หงุดหงิด"];
-  c.innerHTML = moods.map(m => { const cnt = entries.filter(e => e.mood === m).length, pct = Math.round((cnt / entries.length) * 100); return `<div class="stat-row"><div class="stat-label"><span>${m}</span><span>${cnt} ครั้ง (${pct}%)</span></div><div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${pct}%"></div></div></div>`; }).join("");
-}
+  <div id="guideModal" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9998; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:var(--card); color:var(--text); width:100%; max-width:460px; max-height:80vh; overflow-y:auto; border-radius:20px; padding:20px; border:1px solid var(--border); box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
