@@ -1033,7 +1033,7 @@ async function verifyAccountAndPin() {
 
     if (existingAccounts && existingAccounts.length > 0) {
       // มีชื่อบัญชีนี้อยู่ในระบบแล้ว -> เช็กว่า owner_key (ชื่อ_PIN) ตรงกับที่มีอยู่ไหม
-      const exactRes = await fetch(SUPABASE_URL + '?owner_key=eq.' + encodeURIComponent(targetOwnerKey) + '&select=id&limit=1', { headers: headers });
+      const exactRes = await fetch(SUPABASE_URL + '?owner=eq.' + encodeURIComponent(targetOwnerKey) + '&select=id&limit=1', { headers: headers });
       const exactData = await exactRes.json();
 
       if ((!exactData || exactData.length === 0) && savedPin !== currentPinInput) {
@@ -1062,7 +1062,6 @@ async function verifyAccountAndPin() {
     fetchDiaries();
   } catch (err) {
     showError('ตรวจสอบบัญชีไม่สำเร็จ: ' + err.message);
-  }
 }
 
 function lockApp() {
