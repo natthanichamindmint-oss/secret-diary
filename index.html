@@ -1670,34 +1670,157 @@ badge.innerText = '👤 บัญชี: ' + currentDisplayName + ' • 🔥 ' +
 } 
 
 function renderAllLists() {
-updateWritingStreak(); 
+  updateWritingStreak();
 
-const searchText = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
-const moodFilter = document.getElementById('moodFilter')?.value || 'all'; 
+  const searchText = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+  const moodFilter = document.getElementById('moodFilter')?.value || 'all';
 
-const searchedDiaries = allDiaries.filter(d => {
-const matchText = !searchText ||
-(d.title && d.title.toLowerCase().includes(searchText)) ||
-(d.content && d.content.toLowerCase().includes(searchText)) ||
-(d.song && d.song.toLowerCase().includes(searchText)); 
+  const normalDiaries = allDiaries.filter(d => d.mood !== '✨ สะท้อนคิด' && !(d.content || '').includes('[REFLECT]'));
+  const reflectDiaries = allDiaries.filter(d => d.mood === '✨ สะท้อนคิด' || (d.content || '').includes('[REFLECT]'));
 
-const matchMood = (moodFilter === 'all') || (d.mood === moodFilter);
-return matchText && matchMood;
-}); 
+  const searchedDiaries = normalDiaries.filter(d => {
+    const matchText = !searchText ||
+      (d.title && d.title.toLowerCase().includes(searchText)) ||
+      (d.content && d.content.toLowerCase().includes(searchText)) ||
+      (d.song && d.song.toLowerCase().includes(searchText));
 
-const emptyMsg = (searchText || moodFilter !== 'all')
-? 'ไม่พบบันทึกที่ตรงกับคำค้นหา 🔍'
-: 'ยังไม่มีบันทึกไดอารี่ของบัญชีนี้ เริ่มเขียนเรื่องราวแรกได้เลย 📝'; 
+    const matchMood = (moodFilter === 'all') || (d.mood === moodFilter);
+    return matchText && matchMood;
+  });
 
-renderListToContainer('allList', searchedDiaries, emptyMsg);
-renderCalendar(); 
+  const emptyMsg = (searchText || moodFilter !== 'all')
+    ? 'ไม่พบบันทึกที่ตรงกับคำค้นหา 🔍'
+    : 'ยังไม่มีบันทึกไดอารี่ของบัญชีนี้ เริ่มเขียนเรื่องราวแรกได้เลย 📝';
 
-const favItems = allDiaries.filter(d => d.is_favorite);
-renderListToContainer('favList', favItems, 'ยังไม่มีรายการโปรด กดรูปดาว ⭐ ที่บันทึกที่ชอบเพื่อเก็บไว้ที่นี่'); 
+  renderListToContainer('allList', searchedDiaries, emptyMsg);
+  renderListToContainer('reflectionHistoryList', reflectDiaries, '✨ ยังไม่มีประวัติการสะท้อนคิด เริ่มเขียนด้านบนได้เลย!');
+  renderCalendar();
 
-showRandomMemory();
-renderStatsAndSongs();
+  const favItems = normalDiaries.filter(d => d.is_favorite);
+  renderListToContainer('favList', favItems, 'ยังไม่มีรายการโปรด กดรูปดาว ⭐ ที่บันทึกที่ชอบเพื่อเก็บไว้ที่นี่');
+
+  showRandomMemory();
+  renderStatsAndSongs();
 }
+
+let myFriends = [];
+
+function openFriendsModal() {
+  document.getElementById('myAccountIdDisplay').innerText = currentDisplayName || '-';
+  renderFriendsUI();
+  document.getElementById('friendsModal').style.display = 'flex';
+}
+
+function loadFriends() {
+  const saved = localStorage.getItem('diary_friends_' + currentOwnerKey);
+  myFriends = saved ? JSON.parse(saved) : [];
+  updateShareDropdown();
+}
+
+function saveFriends() {
+  localStorage.setItem('diary_friends_' + currentOwnerKey, JSON.stringify(myFriends));
+  renderFriendsUI();
+  updateShareDropdown();
+}
+
+async function addFriend() {
+  const input = document.getElementById('addFriendInput');
+  const friendRaw = input.value.trim();
+  const friendKey = friendRaw.toLowerCase();
+  const myPureName = currentOwnerKey.split('_')[0];
+
+  if (!friendKey) return alert('กรุณาพิมพ์ชื่อบัญชีเพื่อนครับ');
+  if (friendKey === myPureName) return alert('ไม่สามารถเพิ่มตัวเองเป็นเพื่อนได้ครับ');
+  if (myFriends.some(f => f.key === friendKey)) return alert('มีเพื่อนคนนี้อยู่ในรายชื่อแล้วครับ');
+
+  try {
+    const res = await fetch(SUPABASE_URL + '?owner_key=ilike.' + encodeURIComponent(friendKey + '_%') + '&select=owner_key&limit=1', { headers: headers });
+    const data = await res.json();
+    if (!data || data.length === 0) {
+      if (!confirm('ไม่พบประวัติการบันทึกของ "' + friendRaw + '" ในระบบ ต้องการเพิ่มไว้ล่วงหน้าไหมครับ?')) return;
+    }
+
+    myFriends.push({ key: friendKey, name: friendRaw });
+    saveFriends();
+    input.value = '';
+  } catch (err) {
+    alert('ตรวจสอบชื่อเพื่อนไม่สำเร็จ: ' + err.message);
+  }
+}
+
+function removeFriend(friendKey) {
+  if (!confirm('ต้องการลบเพื่อนคนนี้ออกจากรายการใช่ไหมครับ?')) return;
+  myFriends = myFriends.filter(f => f.key !== friendKey);
+  saveFriends();
+}
+
+function renderFriendsUI() {
+  const box = document.getElementById('friendsListContainer');
+  if (!box) return;
+  if (myFriends.length === 0) {
+    box.innerHTML = '<div style="text-align:center; color:var(--muted); padding:16px; font-size:13px;">ยังไม่มีรายชื่อเพื่อน ลองเพิ่มชื่อบัญชีเพื่อนด้านบนเลย!</div>';
+    return;
+  }
+  box.innerHTML = myFriends.map(function(f) {
+    return '<div style="display:flex; justify-content:space-between; align-items:center; background:var(--input-bg); padding:8px 12px; border-radius:12px; border:1px solid var(--border);">' +
+      '<span style="font-size:14px; font-weight:500;">👤 ' + f.name + '</span>' +
+      '<button type="button" onclick="removeFriend(\'' + f.key + '\')" style="border:none; background:#ffebee; color:var(--danger); border-radius:8px; padding:4px 10px; font-size:12px; cursor:pointer;">ลบ</button>' +
+      '</div>';
+  }).join('');
+}
+
+function updateShareDropdown() {
+  const select = document.getElementById('shareWithFriendSelect');
+  if (!select) return;
+  const current = select.value;
+  select.innerHTML = '<option value="">🔒 ส่วนตัว (ไม่แชร์)</option>' +
+    myFriends.map(function(f) {
+      return '<option value="' + f.key + '">👥 แชร์กับ: ' + f.name + '</option>';
+    }).join('');
+  if (myFriends.some(f => f.key === current)) select.value = current;
+}
+
+async function saveReflection() {
+  const g1 = document.getElementById('reflectGrateful').value.trim();
+  const g2 = document.getElementById('reflectLearned').value.trim();
+  const g3 = document.getElementById('reflectImprove').value.trim();
+
+  if (!g1 && !g2 && !g3) return alert('กรุณากรอกข้อมูลสะท้อนคิดอย่างน้อย 1 ช่องครับ');
+
+  let textBody = '';
+  if (g1) textBody += '🙏 สิ่งที่ขอบคุณวันนี้:\n' + g1 + '\n\n';
+  if (g2) textBody += '💡 สิ่งที่ได้เรียนรู้:\n' + g2 + '\n\n';
+  if (g3) textBody += '🌱 สิ่งที่อยากทำให้ดีขึ้น:\n' + g3;
+
+  const finalContent = '[REFLECT]\n' + textBody.trim();
+
+  const payload = {
+    owner_key: currentOwnerKey,
+    entry_date: new Date().toISOString().slice(0, 10),
+    mood: '✨ สะท้อนคิด',
+    title: '✨ บันทึกสะท้อนคิดประจำวัน',
+    content: finalContent,
+    is_favorite: false
+  };
+
+  try {
+    const res = await fetch(SUPABASE_URL, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(await res.text());
+
+    alert('✨ บันทึกการสะท้อนคิดเรียบร้อยแล้ว!');
+    document.getElementById('reflectGrateful').value = '';
+    document.getElementById('reflectLearned').value = '';
+    document.getElementById('reflectImprove').value = '';
+    await fetchDiaries();
+  } catch (err) {
+    showError(err.message);
+  }
+}
+
 </script>
 </body>
 </html>
