@@ -1145,7 +1145,7 @@ async function fetchDiaries() {
   hideError();
   try {
     const myPureName = currentOwnerKey.split('_')[0];
-    const queryUrl = SUPABASE_URL + '?or=(owner_key.eq.' + encodeURIComponent(currentOwnerKey) + ',content.ilike.*' + encodeURIComponent('[SHARED:' + myPureName + ']') + '*)&select=*&order=entry_date.desc,id.desc';
+    const queryUrl = SUPABASE_URL + '?or=(owner.eq.' + encodeURIComponent(currentOwnerKey) + ',content.ilike.*' + encodeURIComponent('[SHARED:' + myPureName + ']') + '*)&select=*&order=entry_date.desc,id.desc';
     const res = await fetch(queryUrl, {
       method: 'GET',
       headers: headers
@@ -1357,7 +1357,7 @@ btn.innerText = '💾 บันทึกไดอารี่';
 
       actions.append(favBtn, editBtn, delBtn);
       header.append(dateSpan, actions);
-  const isMine = item.owner_key === currentOwnerKey;
+  const isMine = item.owner. === currentOwnerKey;
   if (!isMine) actions.style.display = 'none'; // ซ่อนปุ่มแก้ไข/ลบ ถ้าเป็นบันทึกที่เพื่อนแชร์มา
 
   const sharedMatch = (item.content || '').match(/\[SHARED:([^\]]+)\]/);
@@ -1367,7 +1367,7 @@ btn.innerText = '💾 บันทึกไดอารี่';
     if (isMine) {
       shareBadge.textContent = '📤 แชร์กับ: ' + sharedMatch[1];
     } else {
-      const friendName = item.owner_key.split('_')[0];
+      const friendName = item.owner.split('_')[0];
       shareBadge.textContent = '💌 จากเพื่อน: ' + friendName;
       shareBadge.style.background = '#fce4ec';
       shareBadge.style.color = '#c2185b';
@@ -1734,7 +1734,7 @@ async function addFriend() {
   if (myFriends.some(f => f.key === friendKey)) return alert('มีเพื่อนคนนี้อยู่ในรายชื่อแล้วครับ');
 
   try {
-    const res = await fetch(SUPABASE_URL + '?owner_key=ilike.' + encodeURIComponent(friendKey + '_%') + '&select=owner_key&limit=1', { headers: headers });
+    const res = await fetch(SUPABASE_URL + '?owner=ilike.' + encodeURIComponent(friendKey + '_%') + '&select=owner&limit=1', { headers: headers });
     const data = await res.json();
     if (!data || data.length === 0) {
       if (!confirm('ไม่พบประวัติการบันทึกของ "' + friendRaw + '" ในระบบ ต้องการเพิ่มไว้ล่วงหน้าไหมครับ?')) return;
@@ -1795,7 +1795,7 @@ async function saveReflection() {
   const finalContent = '[REFLECT]\n' + textBody.trim();
 
   const payload = {
-    owner_key: currentOwnerKey,
+    owner: currentOwnerKey,
     entry_date: new Date().toISOString().slice(0, 10),
     mood: '✨ สะท้อนคิด',
     title: '✨ บันทึกสะท้อนคิดประจำวัน',
