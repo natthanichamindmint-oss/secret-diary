@@ -1230,6 +1230,10 @@ if (!entry_date || !title || !content) {
 alert('กรุณากรอกวันที่ หัวข้อ และเนื้อหาไดอารี่ให้ครบถ้วนครับ');
 return;
 } 
+    const sharedFriend = document.getElementById('shareWithFriendSelect')?.value || '';
+    if (sharedFriend) {
+      content = '[SHARED:' + sharedFriend + ']\n' + content;
+    }
 
 if (unlockDate) {
 content = '[LOCKED:' + unlockDate + ']\n' + content;
@@ -1353,6 +1357,23 @@ btn.innerText = '💾 บันทึกไดอารี่';
 
       actions.append(favBtn, editBtn, delBtn);
       header.append(dateSpan, actions);
+  const isMine = item.owner_key === currentOwnerKey;
+  if (!isMine) actions.style.display = 'none'; // ซ่อนปุ่มแก้ไข/ลบ ถ้าเป็นบันทึกที่เพื่อนแชร์มา
+
+  const sharedMatch = (item.content || '').match(/\[SHARED:([^\]]+)\]/);
+  if (sharedMatch) {
+    const shareBadge = document.createElement('span');
+    shareBadge.style.cssText = 'font-size:11px; padding:4px 10px; border-radius:20px; font-weight:600; background:var(--secondary); color:var(--primary);';
+    if (isMine) {
+      shareBadge.textContent = '📤 แชร์กับ: ' + sharedMatch[1];
+    } else {
+      const friendName = item.owner_key.split('_')[0];
+      shareBadge.textContent = '💌 จากเพื่อน: ' + friendName;
+      shareBadge.style.background = '#fce4ec';
+      shareBadge.style.color = '#c2185b';
+    }
+    header.insertBefore(shareBadge, actions);
+  }
 
       const titleDiv = document.createElement('div');
       titleDiv.className = 'diary-title';
