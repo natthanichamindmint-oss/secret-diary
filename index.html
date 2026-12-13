@@ -795,7 +795,292 @@ flex-direction: column;
 </div>
 </div> 
 
-html <script> const SUPABASE_URL = 'https://' + 'fwrwerqthbyiqaoptnsd' + '.supabase.co/rest/v1/diaries'; const SUPABASE_KEY = 'sb_publishable_sJ32e2CoLbHbPjitUxuRxQ_6XprSAAV'; const headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }; let allDiaries = new Array(); let selectedMood = '🥰 มีความสุข'; let base64Image = ''; let currentPinInput = ''; let currentOwnerKey = ''; let currentDisplayName = ''; let editingDiaryId = null; let calYear = new Date().getFullYear(); let calMonth = new Date().getMonth(); let selectedCalDate = new Date().toISOString().slice(0, 10); const themes = new Array('', 'theme-blue', 'theme-purple', 'theme-dark'); let currentThemeIdx = parseInt(localStorage.getItem('diary_theme_idx') || '0'); applyTheme(); function applyTheme() { document.body.className = themes.at(currentThemeIdx) || ''; } function cycleTheme() { currentThemeIdx = (currentThemeIdx + 1) % themes.length; localStorage.setItem('diary_theme_idx', currentThemeIdx); applyTheme(); } document.getElementById('entryDate').valueAsDate = new Date(); initLock(); function initLock() { const lastUser = localStorage.getItem('diary_last_user') || ''; document.getElementById('usernameInput').value = lastUser; } function updateDots() { const dots = document.querySelectorAll('#pinDots .dot'); dots.forEach((dot, idx) => { dot.classList.toggle('filled', idx < currentPinInput.length); }); } function pressNum(num) { const username = document.getElementById('usernameInput').value.trim(); if (!username) { document.getElementById('pinError').innerText = 'กรุณาพิมพ์ชื่อบัญชีด้านบนก่อนกดรหัส'; document.getElementById('usernameInput').focus(); return; } if (currentPinInput.length >= 4) return; currentPinInput += num; updateDots(); document.getElementById('pinError').innerText = ''; if (currentPinInput.length === 4) { setTimeout(verifyAccountAndPin, 150); } } function deletePin() { currentPinInput = currentPinInput.slice(0, -1); updateDots(); } function clearPin() { currentPinInput = ''; updateDots(); } function verifyAccountAndPin() { const rawName = document.getElementById('usernameInput').value.trim(); const normalizedName = rawName.toLowerCase(); const storageKey = 'diary_pin_' + normalizedName; const savedPin = localStorage.getItem(storageKey); if (!savedPin) { localStorage.setItem(storageKey, currentPinInput); alert('สร้างบัญชี "' + rawName + '" และตั้งรหัส PIN เรียบร้อยแล้ว!'); } else if (savedPin !== currentPinInput) { document.getElementById('pinError').innerText = 'รหัส PIN ของบัญชีนี้ไม่ถูกต้อง'; clearPin(); return; } localStorage.setItem('diary_last_user', rawName); currentDisplayName = rawName; currentOwnerKey = normalizedName + '_' + currentPinInput; document.getElementById('currentUserBadge').innerText = '👤 บัญชี: ' + currentDisplayName; clearPin(); document.getElementById('lockScreen').style.display = 'none'; fetchDiaries(); } function lockApp() { clearPin(); document.getElementById('lockScreen').style.display = 'flex'; } function logoutAccount() { if (confirm('ต้องการออกจากบัญชีปัจจุบันเพื่อสลับผู้ใช้งานใช่หรือไม่?')) { clearPin(); document.getElementById('usernameInput').value = ''; document.getElementById('lockScreen').style.display = 'flex'; } } function showError(msg) { const panel = document.getElementById('errorPanel'); panel.style.display = 'block'; panel.innerText = '⚠️ เกิดข้อผิดพลาด: ' + msg; } function hideError() { document.getElementById('errorPanel').style.display = 'none'; } function switchTab(tabName, btn) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none'); document.getElementById('tab-' + tabName).style.display = 'block'; if (tabName !== 'write') { fetchDiaries(); } } function selectMood(el) { document.querySelectorAll('.mood-item').forEach(m => m.classList.remove('selected')); el.classList.add('selected'); selectedMood = el.getAttribute('data-mood'); } function searchSongOnYouTube() { const query = document.getElementById('entrySong').value.trim(); const base = 'https://www.youtube.com'; const url = query ? base + '/results?search_query=' + encodeURIComponent(query) : base; window.open(url, '_blank'); } function handleImageUpload(event) { const file = event.target.files.item(0); if (!file) return; const reader = new FileReader(); reader.onload = function(e) { const img = new Image(); img.onload = function() { const canvas = document.createElement('canvas'); const MAX_WIDTH = 800; const scaleSize = MAX_WIDTH / img.width; canvas.width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width; canvas.height = img.width > MAX_WIDTH ? img.height * scaleSize : img.height; const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, canvas.width, canvas.height); base64Image = canvas.toDataURL('image/jpeg', 0.7); const preview = document.getElementById('imagePreview'); preview.src = base64Image; preview.style.display = 'block'; }; img.src = e.target.result; }; reader.readAsDataURL(file); } async function fetchDiaries() { if (!currentOwnerKey) return; hideError(); try { const queryUrl = SUPABASE_URL + '?owner=eq.' + encodeURIComponent(currentOwnerKey) + '&select=*&order=entry_date.desc,created_at.desc'; const res = await fetch(queryUrl, { method: 'GET', headers: headers }); if (!res.ok) { throw new Error('HTTP ' + res.status + ': ' + await res.text()); } allDiaries = await res.json(); renderAllLists(); } catch (err) { showError(err.message); } } function startEditDiary(item) { editingDiaryId = item.id; document.getElementById('entryDate').value = item.entry_date; document.getElementById('entryTitle').value = item.title; document.getElementById('entrySong').value = item.song || ''; let rawContent = item.content || ''; let unlockVal = ''; if (rawContent.startsWith('[LOCKED:')) { const endIdx = rawContent.indexOf(']'); if (endIdx !== -1) { unlockVal = rawContent.slice(8, endIdx); rawContent = rawContent.slice(endIdx + 1).trim(); } } document.getElementById('unlockDate').value = unlockVal; document.getElementById('entryContent').value = rawContent; document.querySelectorAll('.mood-item').forEach(m => { if (m.getAttribute('data-mood') === item.mood) { selectMood(m); } }); const preview = document.getElementById('imagePreview'); if (item.image_url) { base64Image = item.image_url; preview.src = item.image_url; preview.style.display = 'block'; } else { base64Image = ''; preview.style.display = 'none'; } document.getElementById('editBanner').style.display = 'block'; document.getElementById('saveBtn').innerText = '💾 อัปเดตบันทึก'; document.getElementById('cancelEditBtn').style.display = 'block'; switchTab('write', document.getElementById('nav-write')); window.scrollTo({ top: 0, behavior: 'smooth' }); } function cancelEdit() { editingDiaryId = null; document.getElementById('entryDate').valueAsDate = new Date(); document.getElementById('entryTitle').value = ''; document.getElementById('entryContent').value = ''; document.getElementById('entrySong').value = ''; document.getElementById('unlockDate').value = ''; document.getElementById('entryImage').value = ''; document.getElementById('imagePreview').style.display = 'none'; base64Image = ''; document.getElementById('editBanner').style.display = 'none'; document.getElementById('saveBtn').innerText = '💾 บันทึกไดอารี่'; document.getElementById('cancelEditBtn').style.display = 'none'; } async function saveDiary() { hideError(); const entry_date = document.getElementById('entryDate').value; const title = document.getElementById('entryTitle').value.trim(); let content = document.getElementById('entryContent').value.trim(); const song = document.getElementById('entrySong').value.trim(); const unlockDate = document.getElementById('unlockDate').value; if (!entry_date || !title || !content) { alert('กรุณากรอกวันที่ หัวข้อ และเนื้อหาไดอารี่ให้ครบถ้วนครับ'); return; } if (unlockDate) { content = '[LOCKED:' + unlockDate + ']\n' + content; } const btn = document.getElementById('saveBtn'); btn.disabled = true; btn.innerText = editingDiaryId ? '⏳ กำลังอัปเดต...' : '⏳ กำลังบันทึก...'; const payload = { owner: currentOwnerKey, entry_date: entry_date, mood: selectedMood, title: title, content: content, song: song || null, image_url: base64Image || null };
+<script>
+const SUPABASE_URL = 'https://' + 'fwrwerqthbyiqaoptnsd' + '.supabase.co/rest/v1/diaries';
+const SUPABASE_KEY = 'sb_publishable_sJ32e2CoLbHbPjitUxuRxQ_6XprSAAV'; 
+
+const headers = {
+'apikey': SUPABASE_KEY,
+'Authorization': 'Bearer ' + SUPABASE_KEY,
+'Content-Type': 'application/json',
+'Prefer': 'return=representation'
+}; 
+
+let allDiaries = new Array();
+let selectedMood = '🥰 มีความสุข';
+let base64Image = '';
+let currentPinInput = '';
+let currentOwnerKey = '';
+let currentDisplayName = '';
+let editingDiaryId = null; 
+
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedCalDate = new Date().toISOString().slice(0, 10); 
+
+const themes = new Array('', 'theme-blue', 'theme-purple', 'theme-dark');
+let currentThemeIdx = parseInt(localStorage.getItem('diary_theme_idx') || '0');
+applyTheme(); 
+
+function applyTheme() {
+document.body.className = themes.at(currentThemeIdx) || '';
+} 
+
+function cycleTheme() {
+currentThemeIdx = (currentThemeIdx + 1) % themes.length;
+localStorage.setItem('diary_theme_idx', currentThemeIdx);
+applyTheme();
+} 
+
+document.getElementById('entryDate').valueAsDate = new Date();
+initLock(); 
+
+function initLock() {
+const lastUser = localStorage.getItem('diary_last_user') || '';
+document.getElementById('usernameInput').value = lastUser;
+} 
+
+function updateDots() {
+const dots = document.querySelectorAll('#pinDots .dot');
+dots.forEach((dot, idx) => {
+dot.classList.toggle('filled', idx < currentPinInput.length);
+});
+} 
+
+function pressNum(num) {
+const username = document.getElementById('usernameInput').value.trim();
+if (!username) {
+document.getElementById('pinError').innerText = 'กรุณาพิมพ์ชื่อบัญชีด้านบนก่อนกดรหัส';
+document.getElementById('usernameInput').focus();
+return;
+} 
+
+if (currentPinInput.length >= 4) return;
+currentPinInput += num;
+updateDots();
+document.getElementById('pinError').innerText = ''; 
+
+if (currentPinInput.length === 4) {
+setTimeout(verifyAccountAndPin, 150);
+}
+} 
+
+function deletePin() {
+currentPinInput = currentPinInput.slice(0, -1);
+updateDots();
+} 
+
+function clearPin() {
+currentPinInput = '';
+updateDots();
+} 
+
+function verifyAccountAndPin() {
+const rawName = document.getElementById('usernameInput').value.trim();
+const normalizedName = rawName.toLowerCase();
+const storageKey = 'diary_pin_' + normalizedName;
+const savedPin = localStorage.getItem(storageKey); 
+
+if (!savedPin) {
+localStorage.setItem(storageKey, currentPinInput);
+alert('สร้างบัญชี "' + rawName + '" และตั้งรหัส PIN เรียบร้อยแล้ว!');
+} else if (savedPin !== currentPinInput) {
+document.getElementById('pinError').innerText = 'รหัส PIN ของบัญชีนี้ไม่ถูกต้อง';
+clearPin();
+return;
+} 
+
+localStorage.setItem('diary_last_user', rawName);
+currentDisplayName = rawName;
+currentOwnerKey = normalizedName + '_' + currentPinInput; 
+
+document.getElementById('currentUserBadge').innerText = '👤 บัญชี: ' + currentDisplayName;
+clearPin();
+document.getElementById('lockScreen').style.display = 'none';
+fetchDiaries();
+}
+function lockApp() {
+clearPin();
+document.getElementById('lockScreen').style.display = 'flex';
+} 
+
+function logoutAccount() {
+if (confirm('ต้องการออกจากบัญชีปัจจุบันเพื่อสลับผู้ใช้งานใช่หรือไม่?')) {
+clearPin();
+document.getElementById('usernameInput').value = '';
+document.getElementById('lockScreen').style.display = 'flex';
+}
+} 
+
+function showError(msg) {
+const panel = document.getElementById('errorPanel');
+panel.style.display = 'block';
+panel.innerText = '⚠️ เกิดข้อผิดพลาด: ' + msg;
+} 
+
+function hideError() {
+document.getElementById('errorPanel').style.display = 'none';
+} 
+
+function switchTab(tabName, btn) {
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+if (btn) btn.classList.add('active');
+document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+document.getElementById('tab-' + tabName).style.display = 'block';
+if (tabName !== 'write') {
+fetchDiaries();
+}
+} 
+
+function selectMood(el) {
+document.querySelectorAll('.mood-item').forEach(m => m.classList.remove('selected'));
+el.classList.add('selected');
+selectedMood = el.getAttribute('data-mood');
+} 
+
+function searchSongOnYouTube() {
+const query = document.getElementById('entrySong').value.trim();
+const base = 'https://youtube.com';
+const url = query
+? base + '/results?search_query=' + encodeURIComponent(query)
+: base;
+window.open(url, '_blank');
+} 
+
+function handleImageUpload(event) {
+const file = event.target.files.item(0);
+if (!file) return; 
+
+const reader = new FileReader();
+reader.onload = function(e) {
+const img = new Image();
+img.onload = function() {
+const canvas = document.createElement('canvas');
+const MAX_WIDTH = 800;
+const scaleSize = MAX_WIDTH / img.width;
+canvas.width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width;
+canvas.height = img.width > MAX_WIDTH ? img.height * scaleSize : img.height; 
+
+const ctx = canvas.getContext('2d');
+ctx.drawImage(img, 0, 0, canvas.width, canvas.height); 
+
+base64Image = canvas.toDataURL('image/jpeg', 0.7);
+const preview = document.getElementById('imagePreview');
+preview.src = base64Image;
+preview.style.display = 'block';
+};
+img.src = e.target.result;
+};
+reader.readAsDataURL(file);
+} 
+
+async function fetchDiaries() {
+if (!currentOwnerKey) return;
+hideError();
+try {
+const queryUrl = SUPABASE_URL + '?owner=eq.' + encodeURIComponent(currentOwnerKey) + '&select=*&order=entry_date.desc,created_at.desc';
+const res = await fetch(queryUrl, {
+method: 'GET',
+headers: headers
+});
+if (!res.ok) {
+throw new Error('HTTP ' + res.status + ': ' + await res.text());
+}
+allDiaries = await res.json();
+renderAllLists();
+} catch (err) {
+showError(err.message);
+}
+}
+function startEditDiary(item) {
+editingDiaryId = item.id;
+document.getElementById('entryDate').value = item.entry_date;
+document.getElementById('entryTitle').value = item.title;
+document.getElementById('entrySong').value = item.song || ''; 
+
+let rawContent = item.content || '';
+let unlockVal = '';
+if (rawContent.startsWith('[LOCKED:')) {
+const endIdx = rawContent.indexOf(']');
+if (endIdx !== -1) {
+unlockVal = rawContent.slice(8, endIdx);
+rawContent = rawContent.slice(endIdx + 1).trim();
+}
+}
+document.getElementById('unlockDate').value = unlockVal;
+document.getElementById('entryContent').value = rawContent; 
+
+document.querySelectorAll('.mood-item').forEach(m => {
+if (m.getAttribute('data-mood') === item.mood) {
+selectMood(m);
+}
+}); 
+
+const preview = document.getElementById('imagePreview');
+if (item.image_url) {
+base64Image = item.image_url;
+preview.src = item.image_url;
+preview.style.display = 'block';
+} else {
+base64Image = '';
+preview.style.display = 'none';
+} 
+
+document.getElementById('editBanner').style.display = 'block';
+document.getElementById('saveBtn').innerText = '💾 อัปเดตบันทึก';
+document.getElementById('cancelEditBtn').style.display = 'block'; 
+
+switchTab('write', document.getElementById('nav-write'));
+window.scrollTo({ top: 0, behavior: 'smooth' });
+} 
+
+function cancelEdit() {
+editingDiaryId = null;
+document.getElementById('entryDate').valueAsDate = new Date();
+document.getElementById('entryTitle').value = '';
+document.getElementById('entryContent').value = '';
+document.getElementById('entrySong').value = '';
+document.getElementById('unlockDate').value = '';
+document.getElementById('entryImage').value = '';
+document.getElementById('imagePreview').style.display = 'none';
+base64Image = ''; 
+
+document.getElementById('editBanner').style.display = 'none';
+document.getElementById('saveBtn').innerText = '💾 บันทึกไดอารี่';
+document.getElementById('cancelEditBtn').style.display = 'none';
+} 
+
+async function saveDiary() {
+hideError();
+const entry_date = document.getElementById('entryDate').value;
+const title = document.getElementById('entryTitle').value.trim();
+let content = document.getElementById('entryContent').value.trim();
+const song = document.getElementById('entrySong').value.trim();
+const unlockDate = document.getElementById('unlockDate').value; 
+
+if (!entry_date || !title || !content) {
+alert('กรุณากรอกวันที่ หัวข้อ และเนื้อหาไดอารี่ให้ครบถ้วนครับ');
+return;
+} 
+
+if (unlockDate) {
+content = '[LOCKED:' + unlockDate + ']\n' + content;
+} 
+
+const btn = document.getElementById('saveBtn');
+btn.disabled = true;
+btn.innerText = editingDiaryId ? '⏳ กำลังอัปเดต...' : '⏳ กำลังบันทึก...'; 
+
+const payload = {
+owner: currentOwnerKey,
+entry_date: entry_date,
+mood: selectedMood,
+title: title,
+content: content,
+song: song || null,
+image_url: base64Image || null
+}; 
+
 try {
 let res;
 if (editingDiaryId) {
@@ -832,16 +1117,271 @@ showError(err.message);
 btn.disabled = false;
 btn.innerText = '💾 บันทึกไดอารี่';
 }
-} 
+}
+    async function toggleFavorite(id, currentStatus) {
+      hideError();
+      try {
+        const res = await fetch(SUPABASE_URL + '?id=eq.' + id, {
+          method: 'PATCH',
+          headers: headers,
+          body: JSON.stringify({ is_favorite: !currentStatus })
+        });
+        if (!res.ok) throw new Error(await res.text());
+        await fetchDiaries();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
 
-html <script> const SUPABASE_URL = 'https://' + 'fwrwerqthbyiqaoptnsd' + '.supabase.co/rest/v1/diaries'; const SUPABASE_KEY = 'sb_publishable_sJ32e2CoLbHbPjitUxuRxQ_6XprSAAV'; const headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }; let allDiaries = new Array(); let selectedMood = '🥰 มีความสุข'; let base64Image = ''; let currentPinInput = ''; let currentOwnerKey = ''; let currentDisplayName = ''; let editingDiaryId = null; let calYear = new Date().getFullYear(); let calMonth = new Date().getMonth(); let selectedCalDate = new Date().toISOString().slice(0, 10); const themes = new Array('', 'theme-blue', 'theme-purple', 'theme-dark'); let currentThemeIdx = parseInt(localStorage.getItem('diary_theme_idx') || '0'); applyTheme(); function applyTheme() { document.body.className = themes.at(currentThemeIdx) || ''; } function cycleTheme() { currentThemeIdx = (currentThemeIdx + 1) % themes.length; localStorage.setItem('diary_theme_idx', currentThemeIdx); applyTheme(); } document.getElementById('entryDate').valueAsDate = new Date(); initLock(); function initLock() { const lastUser = localStorage.getItem('diary_last_user') || ''; document.getElementById('usernameInput').value = lastUser; } function updateDots() { const dots = document.querySelectorAll('#pinDots .dot'); dots.forEach((dot, idx) => { dot.classList.toggle('filled', idx < currentPinInput.length); }); } function pressNum(num) { const username = document.getElementById('usernameInput').value.trim(); if (!username) { document.getElementById('pinError').innerText = 'กรุณาพิมพ์ชื่อบัญชีด้านบนก่อนกดรหัส'; document.getElementById('usernameInput').focus(); return; } if (currentPinInput.length >= 4) return; currentPinInput += num; updateDots(); document.getElementById('pinError').innerText = ''; if (currentPinInput.length === 4) { setTimeout(verifyAccountAndPin, 150); } } function deletePin() { currentPinInput = currentPinInput.slice(0, -1); updateDots(); } function clearPin() { currentPinInput = ''; updateDots(); } function verifyAccountAndPin() { const rawName = document.getElementById('usernameInput').value.trim(); const normalizedName = rawName.toLowerCase(); const storageKey = 'diary_pin_' + normalizedName; const savedPin = localStorage.getItem(storageKey); if (!savedPin) { localStorage.setItem(storageKey, currentPinInput); alert('สร้างบัญชี "' + rawName + '" และตั้งรหัส PIN เรียบร้อยแล้ว!'); } else if (savedPin !== currentPinInput) { document.getElementById('pinError').innerText = 'รหัส PIN ของบัญชีนี้ไม่ถูกต้อง'; clearPin(); return; } localStorage.setItem('diary_last_user', rawName); currentDisplayName = rawName; currentOwnerKey = normalizedName + '_' + currentPinInput; document.getElementById('currentUserBadge').innerText = '👤 บัญชี: ' + currentDisplayName; clearPin(); document.getElementById('lockScreen').style.display = 'none'; fetchDiaries(); } function lockApp() { clearPin(); document.getElementById('lockScreen').style.display = 'flex'; } function logoutAccount() { if (confirm('ต้องการออกจากบัญชีปัจจุบันเพื่อสลับผู้ใช้งานใช่หรือไม่?')) { clearPin(); document.getElementById('usernameInput').value = ''; document.getElementById('lockScreen').style.display = 'flex'; } } function showError(msg) { const panel = document.getElementById('errorPanel'); panel.style.display = 'block'; panel.innerText = '⚠️ เกิดข้อผิดพลาด: ' + msg; } function hideError() { document.getElementById('errorPanel').style.display = 'none'; } function switchTab(tabName, btn) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none'); document.getElementById('tab-' + tabName).style.display = 'block'; if (tabName !== 'write') { fetchDiaries(); } } function selectMood(el) { document.querySelectorAll('.mood-item').forEach(m => m.classList.remove('selected')); el.classList.add('selected'); selectedMood = el.getAttribute('data-mood'); } function searchSongOnYouTube() { const query = document.getElementById('entrySong').value.trim(); const base = 'https://www.youtube.com'; const url = query ? base + '/results?search_query=' + encodeURIComponent(query) : base; window.open(url, '_blank'); } function handleImageUpload(event) { const file = event.target.files.item(0); if (!file) return; const reader = new FileReader(); reader.onload = function(e) { const img = new Image(); img.onload = function() { const canvas = document.createElement('canvas'); const MAX_WIDTH = 800; const scaleSize = MAX_WIDTH / img.width; canvas.width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width; canvas.height = img.width > MAX_WIDTH ? img.height * scaleSize : img.height; const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, canvas.width, canvas.height); base64Image = canvas.toDataURL('image/jpeg', 0.7); const preview = document.getElementById('imagePreview'); preview.src = base64Image; preview.style.display = 'block'; }; img.src = e.target.result; }; reader.readAsDataURL(file); } async function fetchDiaries() { if (!currentOwnerKey) return; hideError(); try { const queryUrl = SUPABASE_URL + '?owner=eq.' + encodeURIComponent(currentOwnerKey) + '&select=*&order=entry_date.desc,created_at.desc'; const res = await fetch(queryUrl, { method: 'GET', headers: headers }); if (!res.ok) { throw new Error('HTTP ' + res.status + ': ' + await res.text()); } allDiaries = await res.json(); renderAllLists(); } catch (err) { showError(err.message); } } function startEditDiary(item) { editingDiaryId = item.id; document.getElementById('entryDate').value = item.entry_date; document.getElementById('entryTitle').value = item.title; document.getElementById('entrySong').value = item.song || ''; let rawContent = item.content || ''; let unlockVal = ''; if (rawContent.startsWith('[LOCKED:')) { const endIdx = rawContent.indexOf(']'); if (endIdx !== -1) { unlockVal = rawContent.slice(8, endIdx); rawContent = rawContent.slice(endIdx + 1).trim(); } } document.getElementById('unlockDate').value = unlockVal; document.getElementById('entryContent').value = rawContent; document.querySelectorAll('.mood-item').forEach(m => { if (m.getAttribute('data-mood') === item.mood) { selectMood(m); } }); const preview = document.getElementById('imagePreview'); if (item.image_url) { base64Image = item.image_url; preview.src = item.image_url; preview.style.display = 'block'; } else { base64Image = ''; preview.style.display = 'none'; } document.getElementById('editBanner').style.display = 'block'; document.getElementById('saveBtn').innerText = '💾 อัปเดตบันทึก'; document.getElementById('cancelEditBtn').style.display = 'block'; switchTab('write', document.getElementById('nav-write')); window.scrollTo({ top: 0, behavior: 'smooth' }); } function cancelEdit() { editingDiaryId = null; document.getElementById('entryDate').valueAsDate = new Date(); document.getElementById('entryTitle').value = ''; document.getElementById('entryContent').value = ''; document.getElementById('entrySong').value = ''; document.getElementById('unlockDate').value = ''; document.getElementById('entryImage').value = ''; document.getElementById('imagePreview').style.display = 'none'; base64Image = ''; document.getElementById('editBanner').style.display = 'none'; document.getElementById('saveBtn').innerText = '💾 บันทึกไดอารี่'; document.getElementById('cancelEditBtn').style.display = 'none'; } async function saveDiary() { hideError(); const entry_date = document.getElementById('entryDate').value; const title = document.getElementById('entryTitle').value.trim(); let content = document.getElementById('entryContent').value.trim(); const song = document.getElementById('entrySong').value.trim(); const unlockDate = document.getElementById('unlockDate').value; if (!entry_date || !title || !content) { alert('กรุณากรอกวันที่ หัวข้อ และเนื้อหาไดอารี่ให้ครบถ้วนครับ'); return; } if (unlockDate) { content = '[LOCKED:' + unlockDate + ']\n' + content; } const btn = document.getElementById('saveBtn'); btn.disabled = true; btn.innerText = editingDiaryId ? '⏳ กำลังอัปเดต...' : '⏳ กำลังบันทึก...'; const payload = { owner: currentOwnerKey, entry_date: entry_date, mood: selectedMood, title: title, content: content, song: song || null, image_url: base64Image || null };
+    async function deleteDiary(id) {
+      if (!confirm('ต้องการลบบันทึกหน้านี้ใช่หรือไม่?')) return;
+      hideError();
+      try {
+        const res = await fetch(SUPABASE_URL + '?id=eq.' + id, {
+          method: 'DELETE',
+          headers: headers
+        });
+        if (!res.ok) throw new Error(await res.text());
+        await fetchDiaries();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    function createDiaryCardHTML(item) {
+      const card = document.createElement('div');
+      card.className = 'diary-item';
+
+      const header = document.createElement('div');
+      header.className = 'diary-header';
+
+      const dateSpan = document.createElement('span');
+      dateSpan.className = 'diary-date';
+      dateSpan.textContent = '📅 ' + item.entry_date + ' | ' + item.mood;
+
+      const actions = document.createElement('div');
+      actions.className = 'diary-actions';
+
+      const favBtn = document.createElement('button');
+      favBtn.className = 'icon-btn';
+      favBtn.title = 'รายการโปรด';
+      favBtn.textContent = item.is_favorite ? '⭐' : '☆';
+      favBtn.onclick = () => toggleFavorite(item.id, item.is_favorite);
+
+      const editBtn = document.createElement('button');
+      editBtn.className = 'icon-btn';
+      editBtn.title = 'แก้ไขบันทึก';
+      editBtn.textContent = '✏️';
+      editBtn.onclick = () => startEditDiary(item);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'icon-btn';
+      delBtn.title = 'ลบ';
+      delBtn.textContent = '🗑️';
+      delBtn.onclick = () => deleteDiary(item.id);
+
+      actions.append(favBtn, editBtn, delBtn);
+      header.append(dateSpan, actions);
+
+      const titleDiv = document.createElement('div');
+      titleDiv.className = 'diary-title';
+      titleDiv.textContent = item.title;
+
+      card.append(header, titleDiv);
+
+      let rawContent = item.content || '';
+      let unlockDateStr = '';
+      if (rawContent.startsWith('[LOCKED:')) {
+        const endIdx = rawContent.indexOf(']');
+        if (endIdx !== -1) {
+          unlockDateStr = rawContent.slice(8, endIdx);
+          rawContent = rawContent.slice(endIdx + 1).trim();
+        }
+      }
+
+      const todayStr = new Date().toLocaleDateString('en-CA');
+      const isLocked = unlockDateStr && todayStr < unlockDateStr;
+
+      if (isLocked) {
+        const lockBox = document.createElement('div');
+        lockBox.style.cssText = 'background: var(--secondary); padding: 16px; border-radius: 12px; text-align: center; margin-top: 8px; border: 1px dashed var(--primary);';
+        lockBox.innerHTML = '<div style="font-size: 24px; margin-bottom: 4px;">💌🔒</div>' +
+          '<div style="font-size: 13px; font-weight: 600; color: var(--primary);">แคปซูลกาลเวลาถูกปิดผนึกไว้</div>' +
+          '<div style="font-size: 12px; color: var(--muted); margin-top: 2px;">จะเปิดอ่านได้ในวันที่ ' + unlockDateStr + '</div>';
+        card.appendChild(lockBox);
+        return card;
+      }
+
+      if (unlockDateStr) {
+        const badge = document.createElement('div');
+        badge.style.cssText = 'font-size: 11px; color: var(--primary); margin-bottom: 6px; font-weight: 500;';
+        badge.textContent = '🔓 ปลดล็อกแคปซูลกาลเวลาแล้ว (กำหนดเปิด: ' + unlockDateStr + ')';
+        card.appendChild(badge);
+      }
+
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'diary-content';
+      contentDiv.textContent = rawContent;
+      card.appendChild(contentDiv);
+
+      if (item.song) {
+        const songLink = document.createElement('a');
+        songLink.className = 'diary-song';
+        songLink.href = 'https://youtube.com/results?search_query=' + encodeURIComponent(item.song);
+        songLink.target = '_blank';
+        songLink.textContent = '🎵 ' + item.song + ' (กดฟัง ▶️)';
+        card.appendChild(songLink);
+      }
+
+      if (item.image_url) {
+        const img = document.createElement('img');
+        img.className = 'diary-photo';
+        img.src = item.image_url;
+        img.alt = 'รูปความทรงจำ';
+        card.appendChild(img);
+      }
+
+      return card;
+    }    function renderListToContainer(containerId, items, emptyText) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = emptyText;
+        container.appendChild(empty);
+        return;
+      }
+      items.forEach(item => container.appendChild(createDiaryCardHTML(item)));
+    }
+
+    function changeMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear--;
+      } else if (calMonth > 11) {
+        calMonth = 0;
+        calYear++;
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const thaiMonths = new Array('มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม');
+      document.getElementById('calMonthTitle').innerText = thaiMonths.at(calMonth) + ' ' + (calYear + 543);
+
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-cell empty';
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const entries = allDiaries.filter(item => item.entry_date === dateStr);
+
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell';
+        if (entries.length > 0) cell.classList.add('has-entry');
+        if (dateStr === selectedCalDate) cell.classList.add('selected-day');
+
+        const dayNum = document.createElement('div');
+        dayNum.textContent = d;
+        cell.appendChild(dayNum);
+
+        if (entries.length > 0) {
+          const emoji = document.createElement('div');
+          emoji.className = 'cal-emoji';
+          emoji.textContent = entries.at(0).mood.split(' ').at(0);
+          cell.appendChild(emoji);
+        }
+
+        cell.onclick = () => {
+          selectedCalDate = dateStr;
+          renderCalendar();
+          renderListToContainer('calendarList', entries, 'ไม่มีบันทึกในวันที่ ' + d + ' ' + thaiMonths.at(calMonth) + ' 🗓️');
+        };
+
+        grid.appendChild(cell);
+      }
+
+      const initialEntries = allDiaries.filter(item => item.entry_date === selectedCalDate);
+      renderListToContainer('calendarList', initialEntries, 'กดเลือกวันที่บนปฏิทินเพื่อดูบันทึกย้อนหลัง 🗓️');
+    }
+
+    function showRandomMemory() {
+      const box = document.getElementById('randomMemoryBox');
+      box.innerHTML = '';
+      if (!allDiaries.length) {
+        box.innerHTML = '<div class="empty-state" style="padding:16px;">ยังไม่มีบันทึกให้สุ่ม</div>';
+        return;
+      }
+      const randItem = allDiaries.at(Math.floor(Math.random() * allDiaries.length));
+      box.appendChild(createDiaryCardHTML(randItem));
+    }
+
+    function renderStatsAndSongs() {
+      const statsBox = document.getElementById('moodStatsContainer');
+      statsBox.innerHTML = '';
+      if (!allDiaries.length) {
+        statsBox.innerHTML = '<div class="empty-state" style="padding:16px;">ยังไม่มีข้อมูลสถิติ</div>';
+      } else {
+        const moods = new Array('🥰 มีความสุข', '😊 สดใส', '😐 เฉยๆ', '😢 เศร้า', '😡 หงุดหงิด');
+        const total = allDiaries.length;
+        moods.forEach(m => {
+          const count = allDiaries.filter(d => d.mood === m).length;
+          const pct = Math.round((count / total) * 100);
+          const row = document.createElement('div');
+          row.className = 'stat-row';
+
+          const labelDiv = document.createElement('div');
+          labelDiv.className = 'stat-label';
+          labelDiv.innerHTML = '<span>' + m + '</span><span>' + count + ' วัน (' + pct + '%)</span>';
+
+          const barBg = document.createElement('div');
+          barBg.className = 'stat-bar-bg';
+
+          const barFill = document.createElement('div');
+          barFill.className = 'stat-bar-fill';
+          barFill.style.width = pct + '%';
+
+          barBg.appendChild(barFill);
+          row.append(labelDiv, barBg);
+          statsBox.appendChild(row);
+        });
+      }
+
+      const songBox = document.getElementById('songArchiveContainer');
+      songBox.innerHTML = '';
+      const withSongs = allDiaries.filter(d => d.song);
+      if (!withSongs.length) {
+        songBox.innerHTML = '<div class="empty-state" style="padding:16px;">ยังไม่มีเพลงที่บันทึกไว้</div>';
+      } else {
+        withSongs.forEach(d => {
+          const item = document.createElement('div');
+          item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); gap:8px;';
+
+          const infoDiv = document.createElement('div');
+          const titleDiv = document.createElement('div');
+          titleDiv.style.cssText = 'font-size:14px; font-weight:500;';
+          titleDiv.textContent = '🎵 ' + d.song;
+
+          const subDiv = document.createElement('div');
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
 subDiv.style.cssText = 'font-size:11px; color:var(--muted);';
 subDiv.textContent = d.entry_date + ' • ' + d.mood; 
 
 infoDiv.append(titleDiv, subDiv); 
 
 const playLink = document.createElement('a');
-playLink.href = 'https://youtube.com' + encodeURIComponent(d.song);
+playLink.href = 'https://youtube.com/results?search_query=' + encodeURIComponent(d.song);
 playLink.target = '_blank';
 playLink.className = 'cal-nav-btn';
 playLink.style.cssText = 'text-decoration:none; font-size:12px;';
