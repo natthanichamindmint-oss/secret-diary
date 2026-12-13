@@ -228,7 +228,7 @@ word-break: break-word;
 
 .tabs {
 display: grid;
-grid-template-columns: repeat(5, 1fr);
+grid-template-columns: repeat(6, 1fr);
 gap: 4px;
 background: var(--card);
 padding: 6px;
@@ -667,6 +667,7 @@ flex-direction: column;
 
 <div class="tabs">
 <button class="tab-btn active" id="nav-write" onclick="switchTab('write', this)">📝 เขียน</button>
+        <button class="tab-btn" id="nav-reflect" onclick="switchTab('reflect', this)">✨ สะท้อน</button>
 <button class="tab-btn" id="nav-all" onclick="switchTab('all', this)">📚 ทั้งหมด</button> 
 
 <button class="tab-btn" id="nav-calendar" onclick="switchTab('calendar', this)">🗓️ ปฏิทิน</button>
@@ -735,6 +736,12 @@ flex-direction: column;
 *หากเลือกวันที่ในอนาคต บันทึกนี้จะถูกซ่อนไว้จนกว่าจะถึงวันที่กำหนด
 </small>
 </div> 
+<div class="form-group" style="background: var(--input-bg); padding: 12px; border-radius: 14px; border: 1px solid var(--border);">
+  <label style="margin-bottom: 4px;">👥 แชร์บันทึกนี้กับเพื่อน (ไม่บังคับ)</label>
+  <select id="shareWithFriendSelect">
+    <option value="">🔒 ส่วนตัว (ไม่แชร์)</option>
+  </select>
+</div>
 
 <div class="btn-group">
 <button class="btn-primary" id="saveBtn" onclick="saveDiary()">💾 บันทึกไดอารี่</button>
@@ -742,6 +749,31 @@ flex-direction: column;
 </div>
 </div>
 </div> 
+<div id="tab-reflect" class="tab-content" style="display: none;">
+  <div class="card">
+    <strong style="font-size: 16px; color: var(--primary); display: block; margin-bottom: 12px;">✨ พื้นที่สะท้อนคิดประจำวัน</strong>
+    
+    <div class="form-group">
+      <label>🙏 1. วันนี้มีเรื่องอะไรที่อยากขอบคุณบ้าง?</label>
+      <textarea id="reflectGrateful" rows="2" placeholder="เช่น ขอบคุณตัวเองที่ตั้งใจทำงาน, ขอบคุณเพื่อนที่รับฟัง..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>💡 2. วันนี้ได้เรียนรู้อะไรใหม่ๆ หรือเข้าใจอะไรมากขึ้น?</label>
+      <textarea id="reflectLearned" rows="2" placeholder="บทเรียนหรือข้อคิดที่ได้จากวันนี้..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>🌱 3. พรุ่งนี้อยากปรับปรุงหรือทำอะไรให้ดีขึ้น?</label>
+      <textarea id="reflectImprove" rows="2" placeholder="เป้าหมายเล็กๆ สำหรับวันพรุ่งนี้..."></textarea>
+    </div>
+
+    <button class="btn-primary" onclick="saveReflection()">✨ บันทึกการสะท้อนคิด</button>
+  </div>
+
+  <strong style="font-size: 14px; color: var(--muted); display: block; margin: 16px 0 8px 4px;">📜 ประวัติการสะท้อนคิดที่ผ่านมา</strong>
+  <div id="reflectionHistoryList"></div>
+</div>
 
 <div id="tab-all" class="tab-content" style="display: none;">
 <div class="search-bar">
@@ -820,6 +852,34 @@ flex-direction: column;
       </div>
     </div>
   </div>
+<!-- ปุ่มลอยด้านล่างสุด -->
+<div style="position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 90;">
+  <button type="button" onclick="openFriendsModal()" style="background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.18); display: flex; align-items: center; gap: 6px;">
+    👥 เพื่อน & แชร์
+  </button>
+</div>
+
+<!-- หน้าต่างจัดการเพื่อน -->
+<div id="friendsModal" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9998; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:var(--card); color:var(--text); width:100%; max-width:420px; border-radius:20px; padding:20px; border:1px solid var(--border); box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+      <strong style="font-size:16px; color:var(--primary);">👥 จัดการเพื่อน & แชร์ไดอารี่</strong>
+      <button type="button" onclick="document.getElementById('friendsModal').style.display='none'" style="border:none; background:var(--secondary); color:var(--text); border-radius:8px; padding:4px 10px; cursor:pointer;">✕ ปิด</button>
+    </div>
+
+    <div style="background:var(--secondary); padding:10px 12px; border-radius:12px; font-size:13px; margin-bottom:14px;">
+      ไอดีบัญชีของคุณ: <strong id="myAccountIdDisplay" style="color:var(--primary);">-</strong>
+    </div>
+
+    <div style="display:flex; gap:6px; margin-bottom:14px;">
+      <input type="text" id="addFriendInput" placeholder="พิมพ์ชื่อบัญชีเพื่อน (เช่น mind)...">
+      <button type="button" class="btn-song-search" onclick="addFriend()">+ เพิ่ม</button>
+    </div>
+
+    <div style="font-size:13px; font-weight:600; margin-bottom:8px;">รายชื่อเพื่อนของคุณ:</div>
+    <div id="friendsListContainer" style="max-height:200px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
+  </div>
+</div>
 
 <script>
 const SUPABASE_URL = 'https://' + 'fwrwerqthbyiqaoptnsd' + '.supabase.co/rest/v1/diaries';
