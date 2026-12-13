@@ -1027,7 +1027,7 @@ async function verifyAccountAndPin() {
 
   try {
     // เช็กบน Supabase ว่ามีชื่อบัญชีนี้ (ขึ้นต้นด้วย normalizedName_) ถูกสร้างไว้หรือยัง
-    const res = await fetch(SUPABASE_URL + '?owner_key=ilike.' + encodeURIComponent(normalizedName + '_%') + '&select=owner_key&limit=1', { headers: headers });
+    const res = await fetch(SUPABASE_URL + '?owner=ilike.' + encodeURIComponent(normalizedName + '_%') + '&select=owner&limit=1', { headers: headers });
     const existingAccounts = await res.json();
     const targetOwnerKey = normalizedName + '_' + currentPinInput;
 
