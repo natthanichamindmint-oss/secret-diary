@@ -655,7 +655,8 @@ flex-direction: column;
 <span class="user-badge" id="currentUserBadge">👤 บัญชี: -</span>
 </div>
 <div class="header-actions">
-<button onclick="cycleTheme()">🎨 ธีม</button>
+<button onclick="cycleTheme()">🎨 ธีม</button>      <button onclick="document.getElementById('guideModal').style.display='flex'">❓ คู่มือ</button>
+
 <button onclick="logoutAccount()">🔄 ออก</button>
 <button onclick="lockApp()">🔒 ล็อก</button>
 </div>
@@ -802,6 +803,23 @@ flex-direction: column;
 </div>
 </div>
 </div> 
+  <!-- หน้าต่างคู่มือการใช้งาน -->
+  <div id="guideModal" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9998; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:var(--card); color:var(--text); width:100%; max-width:460px; max-height:80vh; overflow-y:auto; border-radius:20px; padding:20px; border:1px solid var(--border); box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+        <strong style="font-size:16px; color:var(--primary);">📖 คู่มือการใช้งานไดอารี่ความลับ</strong>
+        <button onclick="document.getElementById('guideModal').style.display='none'" style="border:none; background:var(--secondary); color:var(--text); border-radius:8px; padding:4px 10px; cursor:pointer;">✕ ปิด</button>
+      </div>
+      <div style="font-size:13px; line-height:1.6; display:flex; flex-direction:column; gap:10px;">
+        <div><strong>🔒 1. การเข้าสู่ระบบและเปลี่ยนบัญชี:</strong><br>พิมพ์ชื่อบัญชีและรหัส PIN 4 หลัก (หากเป็นชื่อใหม่ ระบบจะสร้างบัญชีให้อัตโนมัติ) กด <strong>🔄 ออก</strong> เพื่อสลับบัญชี หรือ <strong>🔒 ล็อก</strong> เพื่อพักหน้าจอ</div>
+        <div><strong>📝 2. การเขียนและแก้ไขบันทึก:</strong><br>เลือกวันที่ อารมณ์ พิมพ์เรื่องราว แนบรูปภาพ และกดปุ่ม <strong>✏️</strong> ที่การ์ดบันทึกเพื่อกลับมาแก้ไขย้อนหลังได้เสมอ</div>
+        <div><strong>🎯 3. เป้าหมายประจำวัน:</strong><br>พิมพ์สิ่งที่อยากทำแล้วกด <strong>+ เพิ่ม</strong> จากนั้นสามารถกดติ๊กถูก ✅ บนการ์ดบันทึกในหน้า <strong>ทั้งหมด</strong> เพื่อเช็กความสำเร็จได้ทันที</div>
+        <div><strong>💌 4. แคปซูลกาลเวลา:</strong><br>เลือกวันที่ในอนาคตตรงช่อง <em>"ล็อกถึงวันที่"</em> ระบบจะซ่อนเนื้อหาไว้จนกว่าจะถึงวันที่กำหนดถึงจะเปิดอ่านได้</div>
+        <div><strong>🎵 5. เพลงประจำวัน & เพลย์ลิสต์:</strong><br>กด <strong>🔍 ค้นหา</strong> เพื่อหาเพลงบน YouTube และกดที่แถบชื่อเพลงในการ์ดเพื่อเปิดฟังย้อนหลัง</div>
+        <div><strong>🗓️ 6. ปฏิทิน & 📊 สรุปสถิติ:</strong><br>ดูภาพรวมอารมณ์รายเดือนผ่านปฏิทินอีโมจิ สุ่มอ่านความทรงจำเก่า และดูกราฟสถิติความรู้สึกได้ในแท็บ <strong>📊 สรุป</strong></div>
+      </div>
+    </div>
+  </div>
 
 <script>
 const SUPABASE_URL = 'https://' + 'fwrwerqthbyiqaoptnsd' + '.supabase.co/rest/v1/diaries';
