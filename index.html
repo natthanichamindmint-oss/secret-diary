@@ -1019,30 +1019,52 @@ currentPinInput = '';
 updateDots();
 } 
 
-function verifyAccountAndPin() {
-const rawName = document.getElementById('usernameInput').value.trim();
-const normalizedName = rawName.toLowerCase();
-const storageKey = 'diary_pin_' + normalizedName;
-const savedPin = localStorage.getItem(storageKey); 
+async function verifyAccountAndPin() {
+  const rawName = document.getElementById('usernameInput').value.trim();
+  const normalizedName = rawName.toLowerCase();
+  const storageKey = 'diary_pin_' + normalizedName;
+  const savedPin = localStorage.getItem(storageKey);
 
-if (!savedPin) {
-localStorage.setItem(storageKey, currentPinInput);
-alert('สร้างบัญชี "' + rawName + '" และตั้งรหัส PIN เรียบร้อยแล้ว!');
-} else if (savedPin !== currentPinInput) {
-document.getElementById('pinError').innerText = 'รหัส PIN ของบัญชีนี้ไม่ถูกต้อง';
-clearPin();
-return;
-} 
+  try {
+    // เช็กบน Supabase ว่ามีชื่อบัญชีนี้ (ขึ้นต้นด้วย normalizedName_) ถูกสร้างไว้หรือยัง
+    const res = await fetch(SUPABASE_URL + '?owner_key=ilike.' + encodeURIComponent(normalizedName + '_%') + '&select=owner_key&limit=1', { headers: headers });
+    const existingAccounts = await res.json();
+    const targetOwnerKey = normalizedName + '_' + currentPinInput;
 
-localStorage.setItem('diary_last_user', rawName);
-currentDisplayName = rawName;
-currentOwnerKey = normalizedName + '_' + currentPinInput; 
+    if (existingAccounts && existingAccounts.length > 0) {
+      // มีชื่อบัญชีนี้อยู่ในระบบแล้ว -> เช็กว่า owner_key (ชื่อ_PIN) ตรงกับที่มีอยู่ไหม
+      const exactRes = await fetch(SUPABASE_URL + '?owner_key=eq.' + encodeURIComponent(targetOwnerKey) + '&select=id&limit=1', { headers: headers });
+      const exactData = await exactRes.json();
 
-document.getElementById('currentUserBadge').innerText = '👤 บัญชี: ' + currentDisplayName;
-clearPin();
-document.getElementById('lockScreen').style.display = 'none';
-fetchDiaries();
+      if ((!exactData || exactData.length === 0) && savedPin !== currentPinInput) {
+        document.getElementById('pinError').innerText = '❌ ชื่อบัญชี "' + rawName + '" มีผู้ใช้งานแล้ว หรือรหัส PIN ไม่ถูกต้อง';
+        clearPin();
+        return;
+      }
+      localStorage.setItem(storageKey, currentPinInput);
+    } else if (!savedPin) {
+      localStorage.setItem(storageKey, currentPinInput);
+      alert('สร้างบัญชี "' + rawName + '" และตั้งรหัส PIN เรียบร้อยแล้ว!');
+    } else if (savedPin !== currentPinInput) {
+      document.getElementById('pinError').innerText = '❌ รหัส PIN ของบัญชีนี้ไม่ถูกต้อง';
+      clearPin();
+      return;
+    }
+
+    localStorage.setItem('diary_last_user', rawName);
+    currentDisplayName = rawName;
+    currentOwnerKey = targetOwnerKey;
+
+    document.getElementById('currentUserBadge').innerText = '👤 บัญชี: ' + currentDisplayName;
+    clearPin();
+    document.getElementById('lockScreen').style.display = 'none';
+    loadFriends();
+    fetchDiaries();
+  } catch (err) {
+    showError('ตรวจสอบบัญชีไม่สำเร็จ: ' + err.message);
+  }
 }
+
 function lockApp() {
 clearPin();
 document.getElementById('lockScreen').style.display = 'flex';
