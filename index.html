@@ -821,6 +821,64 @@ let currentPinInput = '';
 let currentOwnerKey = '';
 let currentDisplayName = '';
 let editingDiaryId = null; 
+    let currentGoals = new Array();
+
+    function addGoalItem() {
+      const input = document.getElementById('newGoalInput');
+      const text = input.value.trim();
+      if (!text) return;
+      currentGoals.push({ text: text, done: false });
+      input.value = '';
+      renderGoalDrafts();
+    }
+
+    function removeGoalItem(index) {
+      currentGoals.splice(index, 1);
+      renderGoalDrafts();
+    }
+
+    function renderGoalDrafts() {
+      const box = document.getElementById('goalDraftList');
+      box.innerHTML = '';
+      currentGoals.forEach((g, idx) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:var(--secondary); padding:6px 10px; border-radius:8px; font-size:13px;';
+        row.innerHTML = '<span>🎯 ' + g.text + '</span>' +
+          '<button type="button" onclick="removeGoalItem(' + idx + ')" style="border:none; background:none; color:var(--danger); cursor:pointer; font-weight:bold;">✕</button>';
+        box.appendChild(row);
+      });
+    }
+
+    async function toggleGoalCheck(diaryId, goalIdx) {
+      const item = allDiaries.find(d => d.id === diaryId);
+      if (!item) return;
+
+      let raw = item.content || '';
+      const goalTagStart = raw.indexOf('[GOALS:');
+      if (goalTagStart === -1) return;
+
+      const goalTagEnd = raw.indexOf(']\n', goalTagStart);
+      const jsonStr = raw.slice(goalTagStart + 7, goalTagEnd);
+      const goals = JSON.parse(jsonStr);
+
+      if (goals.at(goalIdx)) {
+        goals.at(goalIdx).done = !goals.at(goalIdx).done;
+      }
+
+      const updatedContent = raw.slice(0, goalTagStart) + '[GOALS:' + JSON.stringify(goals) + ']\n' + raw.slice(goalTagEnd + 2);
+
+      try {
+        const res = await fetch(SUPABASE_URL + '?id=eq.' + diaryId, {
+          method: 'PATCH',
+          headers: headers,
+          body: JSON.stringify({ content: updatedContent })
+        });
+        if (!res.ok) throw new Error(await res.text());
+        await fetchDiaries();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
 
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
