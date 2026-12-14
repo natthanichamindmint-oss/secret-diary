@@ -940,6 +940,216 @@
         }
       }, 90);
     }
+    // --- 3. ระบบ Export / Backup ข้อมูล (JSON & PDF) ---
+    function exportDiaryJSON() {
+      const userEntries = allDiaries.filter(d => d.mood !== 'SYSTEM');
+      if (userEntries.length === 0) {
+        alert('ยังไม่มีบันทึกให้สำรองข้อมูลครับ');
+        return;
+      }
+      const dataStr = JSON.stringify({
+        exported_at: new Date().toISOString(),
+        account: currentDisplayName,
+        total_entries: userEntries.length,
+        diaries: userEntries
+      }, null, 2);
+
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'secret-diary-' + (currentOwnerKey || 'backup') + '-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportDiaryPDF() {
+      const userEntries = allDiaries.filter(d => d.mood !== 'SYSTEM');
+      if (userEntries.length === 0) {
+        alert('ยังไม่มีบันทึกให้ส่งออกครับ');
+        return;
+      }
+      const printWin = window.open('', '_blank');
+      let html = `<html><head><title>ไดอารี่ของ ${currentDisplayName}</title>
+        <style>
+          body { font-family: sans-serif; padding: 24px; color: #333; line-height: 1.6; }
+          h1 { color: #e86f9a; border-bottom: 2px solid #f0dce4; padding-bottom: 8px; }
+          .entry { border: 1px solid #ddd; border-radius: 12px; padding: 14px; margin-bottom: 16px; page-break-inside: avoid; }
+          .meta { font-size: 12px; color: #777; margin-bottom: 6px; }
+          .title { font-size: 16px; font-weight: bold; margin-bottom: 6px; }
+          .content { white-space: pre-wrap; font-size: 14px; }
+        </style></head><body>
+        <h1>📖 บันทึกความทรงจำของ ${currentDisplayName}</h1>
+        <p style="font-size:12px; color:#666;">พิมพ์เมื่อ: ${new Date().toLocaleDateString('th-TH')} (ทั้งหมด ${userEntries.length} บันทึก)</p>`;
+
+      userEntries.forEach(d => {
+        const cleanText = (d.content || '').replace(/\[GOALS:.*?\]\n?/g, '');
+        html += `<div class="entry">
+          <div class="meta">📅 ${d.entry_date} | ${d.mood} ${d.song ? '| 🎵 ' + d.song : ''}</div>
+          <div class="title">${d.title || '(ไม่มีหัวข้อ)'}</div>
+          <div class="content">${cleanText}</div>
+        </div>`;
+      });
+      html += `</body></html>`;
+      printWin.document.write(html);
+      printWin.document.close();
+      setTimeout(() => { printWin.print(); }, 400);
+    }
+
+    // --- 4. ระบบกล่องระบายความในใจ (Burn After Reading) ---
+    function releaseFeelings(mode) {
+      const input = document.getElementById('burnInput');
+      const box = document.getElementById('burnPaperBox');
+      if (!input.value.trim()) {
+        alert('พิมพ์ความรู้สึกที่อยากระบายก่อนนะ');
+        return;
+      }
+
+      input.disabled = true;
+      if (mode === 'burn') {
+        input.style.background = '#3d1c0a';
+        input.style.color = '#ff7b00';
+        input.style.borderColor = '#ff4500';
+        box.style.transform = 'scale(0.85) rotate(-2deg)';
+        box.style.filter = 'blur(4px) brightness(0.6)';
+        box.style.opacity = '0';
+      } else {
+        box.style.transform = 'translateY(-120px) scale(0.8)';
+        box.style.filter = 'blur(3px)';
+        box.style.opacity = '0';
+      }
+
+      setTimeout(() => {
+        input.value = '';
+        input.disabled = false;
+        input.style.background = '#fffdf7';
+        input.style.color = '#3d3138';
+        input.style.borderColor = '#e0c8b0';
+        box.style.transition = 'none';
+        box.style.transform = 'none';
+        box.style.filter = 'none';
+        box.style.opacity = '1';
+        setTimeout(() => { box.style.transition = 'all 1.4s ease'; }, 50);
+        alert(mode === 'burn' ? '🔥 เผาความรู้สึกแย่ๆ ทิ้งเรียบร้อยแล้ว ขอให้วันนี้ใจเบาขึ้นนะ!' : '🎈 ปล่อยเรื่องกังวลลอยหายไปกับสายลมแล้วนะ!');
+      }, 1450);
+    }
+
+    // --- 5. ระบบเสียงบรรยากาศขณะเขียน ---
+    let audioCtx = null;
+    let ambientNodes = [];
+    let ambientTimer = null;
+    let currentAmbientType = '';
+
+    function stopAmbient() {
+      if (ambientTimer) { clearInterval(ambientTimer); ambientTimer = null; }
+      ambientNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch(e) {} });
+      ambientNodes = [];
+      currentAmbientType = '';
+      document.querySelectorAll('.ambient-btn').forEach(b => {
+        b.style.background = 'var(--secondary)';
+        b.style.color = 'var(--text)';
+      });
+    }
+
+    function toggleAmbient(type, btn) {
+      if (currentAmbientType === type) { stopAmbient(); return; }
+      stopAmbient();
+      currentAmbientType = type;
+      if (btn) { btn.style.background = 'var(--primary)'; btn.style.color = 'white'; }
+
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      if (type === 'rain' || type === 'ocean') {
+        const bufferSize = audioCtx.sampleRate * 3;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + (0.04 * white)) / 1.04;
+          lastOut = data[i];
+          data[i] *= 2.5;
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = type === 'rain' ? 750 : 320;
+
+        const gain = audioCtx.createGain();
+        gain.gain.value = type === 'rain' ? 0.18 : 0.25;
+
+        if (type === 'ocean') {
+          const lfo = audioCtx.createOscillator();
+          const lfoGain = audioCtx.createGain();
+          lfo.frequency.value = 0.14;
+          lfoGain.gain.value = 220;
+          lfo.connect(lfoGain);
+          lfoGain.connect(filter.frequency);
+          lfo.start();
+          ambientNodes.push(lfo);
+        }
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+        ambientNodes.push(noise);
+
+      } else if (type === 'lofi') {
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88],
+          [220.00, 261.63, 329.63, 392.00],
+          [174.61, 220.00, 261.63, 329.63],
+          [196.00, 246.94, 293.66, 349.23]
+        ];
+        let step = 0;
+        const playChord = () => {
+          const now = audioCtx.currentTime;
+          chords[step % chords.length].forEach(freq => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.035, now + 0.4);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 2.8);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 2.9);
+          });
+          step++;
+        };
+        playChord();
+        ambientTimer = setInterval(playChord, 3000);
+
+      } else if (type === 'write') {
+        const scratch = () => {
+          const now = audioCtx.currentTime;
+          const dur = 0.08 + Math.random() * 0.08;
+          const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / d.length) * Math.PI);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          const flt = audioCtx.createBiquadFilter();
+          flt.type = 'bandpass';
+          flt.frequency.value = 1800 + Math.random() * 600;
+          const g = audioCtx.createGain();
+          g.gain.value = 0.12;
+          src.connect(flt);
+          flt.connect(g);
+          g.connect(audioCtx.destination);
+          src.start(now);
+        };
+        scratch();
+        ambientTimer = setInterval(() => { if (Math.random() > 0.25) scratch(); }, 220);
+      }
+    }
 
 
   </script>
