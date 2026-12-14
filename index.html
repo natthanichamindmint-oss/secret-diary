@@ -112,9 +112,10 @@
 
   <div class="container">
     <div id="errorPanel"></div>
-    <div class="tabs" style="grid-template-columns: repeat(8, 1fr);">
+    <div class="tabs" style="grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));">
       <button class="tab-btn active" id="nav-write" onclick="switchTab('write', this)">📝 เขียน</button>
       <button class="tab-btn" id="nav-reflect" onclick="switchTab('reflect', this)">✨ สะท้อน</button>
+      <button class="tab-btn" id="nav-burn" onclick="switchTab('burn', this)">🔥 ระบาย</button>
       <button class="tab-btn" id="nav-all" onclick="switchTab('all', this)">📚 ทั้งหมด</button>
       <button class="tab-btn" id="nav-calendar" onclick="switchTab('calendar', this)">🗓️ ปฏิทิน</button>
       <button class="tab-btn" id="nav-fav" onclick="switchTab('fav', this)">⭐ โปรด</button>
