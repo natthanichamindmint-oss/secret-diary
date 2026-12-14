@@ -261,6 +261,15 @@
     </div>
 
     <div id="tab-stats" class="tab-content" style="display: none;">
+            <div class="card">
+        <strong style="font-size: 15px; display: block; margin-bottom: 6px;">💾 สำรองข้อมูลไดอารี่ (Export / Backup)</strong>
+        <p style="margin: 0 0 12px; font-size: 12px; color: var(--muted);">ดาวน์โหลดบันทึกทั้งหมดเก็บไว้ในเครื่อง เผื่อเปลี่ยนเครื่องใหม่หรือเก็บไว้อ่าน</p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn-song-search" onclick="exportDiaryJSON()" style="flex: 1; min-height: 44px;">📥 โหลดไฟล์สำรอง (.JSON)</button>
+          <button type="button" class="btn-song-search" onclick="exportDiaryPDF()" style="flex: 1; min-height: 44px;">🖨️ บันทึกเป็น PDF / พิมพ์</button>
+        </div>
+      </div>
+
       <div class="card"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;"><strong style="font-size: 15px;">🎲 สุ่มความทรงจำย้อนหลัง</strong><button class="cal-nav-btn" onclick="showRandomMemory()">สุ่มใหม่ 🔄</button></div><div id="randomMemoryBox"></div></div>
       <div class="card"><strong style="font-size: 15px; display: block; margin-bottom: 12px;">📊 สถิติความรู้สึกทั้งหมด</strong><div id="moodStatsContainer"></div></div>
       <div class="card"><strong style="font-size: 15px; display: block; margin-bottom: 10px;">🎵 เพลย์ลิสต์เพลงในความทรงจำ</strong><div id="songArchiveContainer"></div></div>
