@@ -873,6 +873,7 @@
     }
 
     function renderAllLists() {
+      updateDiaryPet();
       updateWritingStreak();
       const searchText = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
       const moodFilter = document.getElementById('moodFilter')?.value || 'all';
@@ -1339,6 +1340,79 @@
         renderHoroData(picked);
         btn.innerText = '🔮 เปิดคำทำนายวันนี้แล้ว (พรุ่งนี้มาเช็กใหม่นะ)';
       }, 700);
+    }
+        // --- 7. ระบบสัตว์เลี้ยง & ต้นไม้เฝ้าไดอารี่ (Virtual Pet & Plant) ---
+    function updateDiaryPet() {
+      const userEntries = allDiaries.filter(d => d.mood !== 'SYSTEM' && !d.title?.startsWith('[สะท้อนคิด]'));
+      const totalCount = userEntries.length;
+
+      const animalEl = document.getElementById('petAnimal');
+      const plantEl = document.getElementById('petPlant');
+      const titleEl = document.getElementById('petStageTitle');
+      const badgeEl = document.getElementById('petLevelBadge');
+      const msgEl = document.getElementById('petMessage');
+      const barEl = document.getElementById('petExpBar');
+
+      if (!animalEl || !plantEl) return;
+
+      // คำนวณจำนวนวันที่หายไปไม่ได้เขียนบันทึก
+      let daysSinceLast = 0;
+      if (totalCount > 0) {
+        const sorted = [...userEntries].sort((a, b) => new Date(b.entry_date) - new Date(a.entry_date));
+        const lastDate = new Date(sorted[0].entry_date);
+        const today = new Date();
+        lastDate.setHours(0, 0, 0, 0);
+        today.setHours(0, 0, 0, 0);
+        daysSinceLast = Math.floor((today - lastDate) / (1000 * 60 * 60 * 24));
+      }
+
+      // กำหนดระดับการเติบโตจากจำนวนบันทึกทั้งหมด
+      let level = Math.floor(totalCount / 3) + 1;
+      let progress = ((totalCount % 3) / 3) * 100;
+      if (totalCount > 0 && totalCount % 3 === 0) progress = 100;
+
+      let plantIcon = '🌰';
+      let stageName = 'เมล็ดพันธุ์แห่งความลับ';
+      if (totalCount >= 15) { plantIcon = '🌳'; stageName = 'ต้นไม้ใหญ่ผลิดอกออกผล'; }
+      else if (totalCount >= 10) { plantIcon = '🌸'; stageName = 'ต้นซากุระบานสะพรั่ง'; }
+      else if (totalCount >= 6) { plantIcon = '🌿'; stageName = 'ต้นไม้ใบเขียวสดใส'; }
+      else if (totalCount >= 2) { plantIcon = '🌱'; stageName = 'ต้นอ่อนกำลังโต'; }
+
+      badgeEl.innerText = 'Lv.' + level + ' (' + totalCount + ' บันทึก)';
+      barEl.style.width = Math.max(12, progress) + '%';
+
+      // ตรวจสอบสถานะเหี่ยวเฉาหากหายไปหลายวัน
+      if (totalCount === 0) {
+        animalEl.innerText = '🐰';
+        plantEl.innerText = '🌰';
+        animalEl.className = 'pet-happy';
+        plantEl.className = 'pet-happy';
+        titleEl.innerText = 'น้องปุย & เมล็ดพันธุ์เริ่มต้น';
+        msgEl.innerText = 'มาเขียนบันทึกแรก เพื่อปลุกเมล็ดพันธุ์ให้เติบโตกันเถอะ!';
+      } else if (daysSinceLast >= 4) {
+        animalEl.innerText = '😿';
+        plantEl.innerText = '🥀';
+        animalEl.className = 'pet-wilt';
+        plantEl.className = 'pet-wilt';
+        titleEl.innerText = 'ต้นไม้เหี่ยวเฉาแล้ว (หายไป ' + daysSinceLast + ' วัน)';
+        msgEl.innerText = 'รีบเขียนบันทึกวันนี้เพื่อรดน้ำฟื้นชีวิตให้ต้นไม้เร็วเข้า!';
+      } else if (daysSinceLast >= 2) {
+        animalEl.innerText = '🥺';
+        plantEl.innerText = plantIcon;
+        animalEl.className = 'pet-wilt';
+        plantEl.className = 'pet-wilt';
+        titleEl.innerText = stageName + ' (เริ่มหิวน้ำ)';
+        msgEl.innerText = 'ไม่เจอกัน ' + daysSinceLast + ' วันแล้ว น้องปุยคิดถึงนะ กลับมาเล่าเรื่องวันนี้หน่อยสิ';
+      } else {
+        animalEl.innerText = daysSinceLast === 0 ? '🐰' : '🐇';
+        plantEl.innerText = plantIcon;
+        animalEl.className = 'pet-happy';
+        plantEl.className = 'pet-happy';
+        titleEl.innerText = 'น้องปุย & ' + stageName;
+        msgEl.innerText = daysSinceLast === 0
+          ? 'เย้! วันนี้รดน้ำต้นไม้แล้ว น้องปุยอารมณ์ดีสุดๆ 💖'
+          : 'เมื่อวานเพิ่งเขียนไป วันนี้มาเล่าเรื่องราวเพิ่มพลังโตกันต่อนะ ✨';
+      }
     }
 
 
