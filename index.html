@@ -436,7 +436,6 @@
       if (tabName === 'siamsi') {
         checkDailySiamsi();
                 checkDailyHoroscope();
-
       } else if (tabName === 'sticker') {
         renderStickers();
       } else if (tabName !== 'write') {
@@ -1194,6 +1193,99 @@
         scratch();
         ambientTimer = setInterval(() => { if (Math.random() > 0.25) scratch(); }, 220);
       }
+    }
+    // --- 6. ระบบทำนายดวงประจำวัน & เนื้อคู่ (จำกัดวันละ 1 ครั้ง) ---
+    const dailyHoroscopes = [
+      {
+        general: "วันนี้เป็นวันที่พลังงานรอบตัวสดใส ออร่าความน่ารักเปล่งประกาย ทำอะไรก็มักมีคนคอยช่วยเหลือและเอ็นดู",
+        lucky: "🎨 สีมงคล: สีชมพูพาสเทล, สีขาวมุก | 🔢 เลขนำโชค: 2, 9",
+        work: "สมองปลอดโปร่ง คิดไอเดียใหม่ๆ ได้ไว งานหรือการบ้านที่ค้างอยู่จะจัดการเสร็จได้เร็วกว่าที่คิด",
+        money: "มีเกณฑ์ได้ของถูกใจหรือมีคนเลี้ยงขนม/ของกินอร่อยๆ การเงินหมุนเวียนคล่องตัว",
+        love: "คนโสดมีเกณฑ์มีคนแอบมองหรือทักมาชวนคุยแบบเนียนๆ ส่วนคนมีคู่ความสัมพันธ์อบอุ่น เข้าใจกันมากขึ้น",
+        soulmate: "เป็นคนยิ้มง่าย อบอุ่น ใจเย็น พูดจาให้เกียรติคนอื่น มักเป็นคนที่คอยรับฟังเก่งและทำให้คุณหัวเราะได้เสมอ"
+      },
+      {
+        general: "เป็นวันที่เหมาะกับการเริ่มต้นทำสิ่งใหม่ๆ ความตั้งใจจริงของคุณจะดึงดูดโอกาสดีๆ เข้ามาแบบไม่คาดฝัน",
+        lucky: "🎨 สีมงคล: สีฟ้าอ่อน, สีเขียวมิ้นท์ | 🔢 เลขนำโชค: 4, 7",
+        work: "อาจมีเรื่องให้ต้องตัดสินใจเฉพาะหน้า แต่สัญชาตญาณของคุณแม่นยำมาก เชื่อมั่นในตัวเองเข้าไว้",
+        money: "ระวังเผลอกดสั่งของออนไลน์เพลิน ช่วงบ่ายมีเกณฑ์ได้รับข่าวดีเรื่องเงินหรือส่วนลดพิเศษ",
+        love: "เสน่ห์แรงจากความเป็นธรรมชาติของตัวเอง อาจได้บังเอิญสบตาหรือพูดคุยกับคนที่ทำให้ใจเต้นแรง",
+        soulmate: "เป็นคนขยัน มีเป้าหมายในชีวิตชัดเจน ดูภายนอกอาจนิ่งๆ ขรึมๆ แต่ถ้าสนิทแล้วจะขี้อ้อนและใส่ใจรายละเอียดเก่งมาก"
+      },
+      {
+        general: "วันนี้ควรให้เวลากับความสบายใจของตัวเองเป็นหลัก ปล่อยวางเรื่องจุกจิกแล้วเรื่องดีๆ จะวิ่งเข้ามาหาเอง",
+        lucky: "🎨 สีมงคล: สีเหลืองครีม, สีพีช | 🔢 เลขนำโชค: 1, 6",
+        work: "ได้รับคำชมหรือความไว้วางใจจากเพื่อนร่วมงาน/คุณครู การทำงานเป็นทีมราบรื่นเกินคาด",
+        money: "มีโชคลาภเล็กๆ น้อยๆ จากคนใกล้ตัว หรือเจอของที่ตามหามานานในราคาคุ้มค่า",
+        love: "ความสัมพันธ์ค่อยๆ พัฒนาแบบเพื่อนที่รู้ใจ คุยกันได้ทุกเรื่องโดยไม่อึดอัด",
+        soulmate: "เป็นคนอารมณ์ดี มีอารมณ์ขัน ชอบชวนไปหาของอร่อยกินหรือไปเที่ยวที่ใหม่ๆ อยู่ด้วยแล้วไม่เคยเบื่อ"
+      },
+      {
+        general: "พลังความมุ่งมั่นเต็มเปี่ยม อุปสรรคเล็กๆ น้อยๆ ที่เคยกวนใจกำลังจะคลี่คลายไปในทางที่ดีขึ้น",
+        lucky: "🎨 สีมงคล: สีม่วงลาเวนเดอร์, สีเงิน | 🔢 เลขนำโชค: 3, 8",
+        work: "ความรอบคอบจะช่วยให้คุณรอดพ้นจากข้อผิดพลาด มีเกณฑ์ได้เรียนรู้ทักษะใหม่ที่เป็นประโยชน์มาก",
+        money: "วางแผนเก็บเงินได้ดีขึ้น อาจมีรายรับพิเศษจากความสามารถหรือความขยันของตัวเอง",
+        love: "มีเกณฑ์ได้เจอคนถูกใจผ่านโลกออนไลน์ กลุ่มเพื่อน หรือกิจกรรมที่ทำร่วมกัน",
+        soulmate: "เป็นคนสุภาพ อ่อนโยน มีความคิดเป็นผู้ใหญ่ คอยให้คำปรึกษาและปกป้องดูแลคุณได้ในวันที่เหนื่อยล้า"
+      },
+      {
+        general: "เป็นวันที่หัวใจพองโต มีเรื่องเซอร์ไพรส์เล็กๆ ให้ยิ้มได้ทั้งวัน ลองเปิดใจรับสิ่งใหม่ๆ รอบตัว",
+        lucky: "🎨 สีมงคล: สีส้มอ่อน, สีทอง | 🔢 เลขนำโชค: 5, 9",
+        work: "ความคิดสร้างสรรค์โดดเด่นมาก เหมาะกับงานที่ต้องใช้จินตนาการ การออกแบบ หรือการสื่อสาร",
+        money: "คล่องมือดีมาก อยากได้อะไรก็มักมีจังหวะให้ได้มาแบบพอดีเป๊ะ",
+        love: "ความรักสดใสเหมือนดอกไม้ผลิบาน คนที่แอบชอบเริ่มส่งสัญญาณตอบรับที่ดีกลับมา",
+        soulmate: "เป็นคนโรแมนติก ช่างสังเกต จำเรื่องเล็กๆ น้อยๆ ที่คุณชอบได้แม่น และพร้อมซัพพอร์ตทุกความฝันของคุณ"
+      }
+    ];
+
+    function getTodayHoroKey() {
+      const today = new Date().toLocaleDateString('en-CA');
+      return 'horoscope_daily_' + (currentOwnerKey || 'guest') + '_' + today;
+    }
+
+    function renderHoroData(data) {
+      document.getElementById('horoGeneral').innerText = data.general;
+      document.getElementById('horoLucky').innerText = data.lucky;
+      document.getElementById('horoWork').innerText = data.work;
+      document.getElementById('horoMoney').innerText = data.money;
+      document.getElementById('horoLove').innerText = data.love;
+      document.getElementById('horoSoulmate').innerText = data.soulmate;
+      document.getElementById('horoscopeResult').style.display = 'flex';
+    }
+
+    function checkDailyHoroscope() {
+      const saved = localStorage.getItem(getTodayHoroKey());
+      const btn = document.getElementById('btnCheckHoroscope');
+      const resultDiv = document.getElementById('horoscopeResult');
+
+      if (saved) {
+        renderHoroData(JSON.parse(saved));
+        btn.disabled = true;
+        btn.innerText = '🔮 เปิดคำทำนายวันนี้แล้ว (พรุ่งนี้มาเช็กใหม่นะ)';
+      } else {
+        resultDiv.style.display = 'none';
+        btn.disabled = false;
+        btn.innerText = '✨ เปิดคำทำนายดวงวันนี้';
+      }
+    }
+
+    function revealDailyHoroscope() {
+      const storageKey = getTodayHoroKey();
+      if (localStorage.getItem(storageKey)) {
+        checkDailyHoroscope();
+        return;
+      }
+
+      const btn = document.getElementById('btnCheckHoroscope');
+      btn.disabled = true;
+      btn.innerText = '⏳ กำลังเปิดไพ่พลังงาน...';
+
+      setTimeout(() => {
+        const picked = dailyHoroscopes[Math.floor(Math.random() * dailyHoroscopes.length)];
+        localStorage.setItem(storageKey, JSON.stringify(picked));
+        renderHoroData(picked);
+        btn.innerText = '🔮 เปิดคำทำนายวันนี้แล้ว (พรุ่งนี้มาเช็กใหม่นะ)';
+      }, 700);
     }
 
 
