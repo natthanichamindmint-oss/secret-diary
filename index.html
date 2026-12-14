@@ -112,12 +112,13 @@
 
   <div class="container">
     <div id="errorPanel"></div>
-    <div class="tabs" style="grid-template-columns: repeat(7, 1fr);">
+    <div class="tabs" style="grid-template-columns: repeat(8, 1fr);">
       <button class="tab-btn active" id="nav-write" onclick="switchTab('write', this)">📝 เขียน</button>
       <button class="tab-btn" id="nav-reflect" onclick="switchTab('reflect', this)">✨ สะท้อน</button>
       <button class="tab-btn" id="nav-all" onclick="switchTab('all', this)">📚 ทั้งหมด</button>
       <button class="tab-btn" id="nav-calendar" onclick="switchTab('calendar', this)">🗓️ ปฏิทิน</button>
       <button class="tab-btn" id="nav-fav" onclick="switchTab('fav', this)">⭐ โปรด</button>
+      <button class="tab-btn" id="nav-sticker" onclick="switchTab('sticker', this)">🎀 สติกเกอร์</button>
       <button class="tab-btn" id="nav-siamsi" onclick="switchTab('siamsi', this)">🥠 เซียมซี</button>
       <button class="tab-btn" id="nav-stats" onclick="switchTab('stats', this)">📊 สรุป</button>
     </div>
@@ -192,7 +193,20 @@
     </div>
 
     <div id="tab-fav" class="tab-content" style="display: none;"><div id="favList"></div></div>
-    <div id="tab-fav" class="tab-content" style="display: none;"><div id="favList"></div></div>
+       <!-- ✅ หน้าต่างแท็บสติกเกอร์ (แตะเพื่อคัดลอก) -->
+    <div id="tab-sticker" class="tab-content" style="display: none;">
+      <div class="card">
+        <h3 style="margin: 0 0 6px; font-size: 16px; color: var(--primary);">🎀 คลังสติกเกอร์ & เส้นคั่นน่ารัก</h3>
+        <p style="margin: 0 0 14px; font-size: 12px; color: var(--muted);">แตะที่ลายที่ต้องการ เพื่อคัดลอกไปวางในไดอารี่ได้ทันที ✨</p>
+        
+        <div id="copyToast" style="display: none; background: var(--primary); color: white; text-align: center; padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 500; margin-bottom: 12px;">
+          ✅ คัดลอกลงคลิปบอร์ดแล้ว!
+        </div>
+
+        <div id="stickerGrid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;"></div>
+      </div>
+    </div>
+
 
     <!-- ✅ เพิ่มส่วนนี้: เนื้อหาแท็บเซียมซี -->
     <div id="tab-siamsi" class="tab-content" style="display: none;">
