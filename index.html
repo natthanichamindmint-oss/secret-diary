@@ -321,3 +321,376 @@
         box.appendChild(row);
       });
     }
+    async function toggleGoalCheck(diaryId, goalIdx) {
+      const item = allDiaries.find(d => d.id === diaryId);
+      if (!item) return;
+      let raw = item.content || '';
+      const start = raw.indexOf('[GOALS:');
+      if (start === -1) return;
+      const end = raw.indexOf(']\n', start);
+      const goals = JSON.parse(raw.slice(start + 7, end));
+      if (goals.at(goalIdx)) goals.at(goalIdx).done = !goals.at(goalIdx).done;
+      const updated = raw.slice(0, start) + '[GOALS:' + JSON.stringify(goals) + ']\n' + raw.slice(end + 2);
+      try {
+        const res = await fetch(SUPABASE_URL + '?id=eq.' + diaryId, { method: 'PATCH', headers: headers, body: JSON.stringify({ content: updated }) });
+        if (!res.ok) throw new Error(await res.text());
+        await fetchDiaries();
+      } catch (err) { showError(err.message); }
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files.item(0);
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_W = 800;
+          canvas.width = img.width > MAX_W ? MAX_W : img.width;
+          canvas.height = img.width > MAX_W ? img.height * (MAX_W / img.width) : img.height;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          base64Image = canvas.toDataURL('image/jpeg', 0.7);
+          const preview = document.getElementById('imagePreview'); preview.src = base64Image; preview.style.display = 'block';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function fetchDiaries() {
+      if (!currentOwnerKey) return;
+      hideError();
+      try {
+        const queryUrl = SUPABASE_URL + '?owner=eq.' + encodeURIComponent(currentOwnerKey) + '&select=*&order=entry_date.desc,created_at.desc';
+        const res = await fetch(queryUrl, { method: 'GET', headers: headers });
+        if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + await res.text());
+        allDiaries = await res.json();
+        renderAllLists();
+      } catch (err) { showError(err.message); }
+    }
+
+    function startEditDiary(item) {
+      editingDiaryId = item.id;
+      document.getElementById('entryDate').value = item.entry_date;
+      document.getElementById('entryTitle').value = item.title;
+      document.getElementById('entrySong').value = item.song || '';
+
+      let raw = item.content || '';
+      let unlockVal = '';
+      if (raw.startsWith('[LOCKED:')) {
+        const end = raw.indexOf(']');
+        if (end !== -1) { unlockVal = raw.slice(8, end); raw = raw.slice(end + 1).trim(); }
+      }
+      currentGoals = new Array();
+      if (raw.startsWith('[GOALS:')) {
+        const gEnd = raw.indexOf(']\n');
+        if (gEnd !== -1) { try { currentGoals = JSON.parse(raw.slice(7, gEnd)); } catch(e) {} raw = raw.slice(gEnd + 2); }
+      }
+      renderGoalDrafts();
+      document.getElementById('unlockDate').value = unlockVal;
+      document.getElementById('entryContent').value = raw;
+
+      document.querySelectorAll('.mood-item').forEach(m => { if (m.getAttribute('data-mood') === item.mood) selectMood(m); });
+      const preview = document.getElementById('imagePreview');
+      if (item.image_url) { base64Image = item.image_url; preview.src = item.image_url; preview.style.display = 'block'; }
+      else { base64Image = ''; preview.style.display = 'none'; }
+
+      document.getElementById('editBanner').style.display = 'block';
+      document.getElementById('saveBtn').innerText = '💾 อัปเดตบันทึก';
+      document.getElementById('cancelEditBtn').style.display = 'block';
+      switchTab('write', document.getElementById('nav-write'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      editingDiaryId = null;
+      document.getElementById('entryDate').valueAsDate = new Date();
+      document.getElementById('entryTitle').value = '';
+      document.getElementById('entryContent').value = '';
+      document.getElementById('entrySong').value = '';
+      document.getElementById('unlockDate').value = '';
+      document.getElementById('entryImage').value = '';
+      document.getElementById('imagePreview').style.display = 'none';
+      base64Image = ''; currentGoals = new Array(); renderGoalDrafts();
+      document.getElementById('editBanner').style.display = 'none';
+      document.getElementById('saveBtn').innerText = '💾 บันทึกไดอารี่';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+
+    async function saveDiary() {
+      hideError();
+      const entry_date = document.getElementById('entryDate').value;
+      const title = document.getElementById('entryTitle').value.trim();
+      let content = document.getElementById('entryContent').value.trim();
+      const song = document.getElementById('entrySong').value.trim();
+      const unlockDate = document.getElementById('unlockDate').value;
+
+      if (!entry_date || !title || !content) { alert('กรุณากรอกวันที่ หัวข้อ และเนื้อหาไดอารี่ให้ครบถ้วนครับ'); return; }
+      if (currentGoals.length > 0) content = '[GOALS:' + JSON.stringify(currentGoals) + ']\n' + content;
+      if (unlockDate) content = '[LOCKED:' + unlockDate + ']\n' + content;
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true; btn.innerText = editingDiaryId ? '⏳ กำลังอัปเดต...' : '⏳ กำลังบันทึก...';
+      const payload = { owner: currentOwnerKey, entry_date, mood: selectedMood, title, content, song: song || null, image_url: base64Image || null };
+
+      try {
+        let res;
+        if (editingDiaryId) res = await fetch(SUPABASE_URL + '?id=eq.' + editingDiaryId, { method: 'PATCH', headers, body: JSON.stringify(payload) });
+        else { payload.is_favorite = false; res = await fetch(SUPABASE_URL, { method: 'POST', headers, body: JSON.stringify(payload) }); }
+        if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + await res.text());
+        const wasEditing = editingDiaryId !== null;
+        cancelEdit();
+        alert(wasEditing ? 'แก้ไขบันทึกเรียบร้อยแล้ว! ✨' : 'บันทึกไดอารี่เรียบร้อยแล้ว! 💖');
+        await fetchDiaries();
+        if (wasEditing) switchTab('all', document.getElementById('nav-all'));
+      } catch (err) { showError(err.message); }
+      finally { btn.disabled = false; btn.innerText = '💾 บันทึกไดอารี่'; }
+    }
+    async function saveReflection() {
+      hideError();
+      const rDate = document.getElementById('reflectDate').value;
+      const good = document.getElementById('reflectGood').value.trim();
+      const like = document.getElementById('reflectLike').value.trim();
+      const bad = document.getElementById('reflectBad').value.trim();
+      if (!rDate || (!good && !like && !bad)) { alert('กรุณากรอกอย่างน้อย 1 หัวข้อเพื่อบันทึกการทบทวนครับ'); return; }
+
+      const btn = document.getElementById('saveReflectBtn'); btn.disabled = true; btn.innerText = '⏳ กำลังบันทึก...';
+      const combined = (good ? '🌟 สิ่งที่ดีวันนี้:\n' + good + '\n\n' : '') + (like ? '💖 สิ่งที่ชอบ/ประทับใจ:\n' + like + '\n\n' : '') + (bad ? '🌧️ สิ่งที่ไม่ดี/อยากปล่อยวาง:\n' + bad : '');
+
+      try {
+        const res = await fetch(SUPABASE_URL, {
+          method: 'POST', headers,
+          body: JSON.stringify({ owner: currentOwnerKey, entry_date: rDate, mood: '✨ สะท้อนคิด', title: 'ทบทวนประจำวัน (' + rDate + ')', content: combined.trim(), is_favorite: false })
+        });
+        if (!res.ok) throw new Error(await res.text());
+        document.getElementById('reflectGood').value = ''; document.getElementById('reflectLike').value = ''; document.getElementById('reflectBad').value = '';
+        alert('บันทึกการทบทวนเรียบร้อยแล้ว! ✨');
+        await fetchDiaries();
+      } catch (err) { showError(err.message); }
+      finally { btn.disabled = false; btn.innerText = '💾 บันทึกการทบทวนวันนี้'; }
+    }
+
+    async function toggleFavorite(id, status) {
+      hideError();
+      try {
+        const res = await fetch(SUPABASE_URL + '?id=eq.' + id, { method: 'PATCH', headers, body: JSON.stringify({ is_favorite: !status }) });
+        if (!res.ok) throw new Error(await res.text());
+        await fetchDiaries();
+      } catch (err) { showError(err.message); }
+    }
+
+    async function deleteDiary(id) {
+      if (!confirm('ต้องการลบบันทึกหน้านี้ใช่หรือไม่?')) return;
+      hideError();
+      try {
+        const res = await fetch(SUPABASE_URL + '?id=eq.' + id, { method: 'DELETE', headers });
+        if (!res.ok) throw new Error(await res.text());
+        await fetchDiaries();
+      } catch (err) { showError(err.message); }
+    }
+
+    function createDiaryCardHTML(item) {
+      const card = document.createElement('div'); card.className = 'diary-item';
+      const header = document.createElement('div'); header.className = 'diary-header';
+      const dateSpan = document.createElement('span'); dateSpan.className = 'diary-date'; dateSpan.textContent = '📅 ' + item.entry_date + ' | ' + item.mood;
+      const actions = document.createElement('div'); actions.className = 'diary-actions';
+
+      const favBtn = document.createElement('button'); favBtn.className = 'icon-btn'; favBtn.textContent = item.is_favorite ? '⭐' : '☆'; favBtn.onclick = () => toggleFavorite(item.id, item.is_favorite);
+      const delBtn = document.createElement('button'); delBtn.className = 'icon-btn'; delBtn.textContent = '🗑️'; delBtn.onclick = () => deleteDiary(item.id);
+      actions.append(favBtn);
+      if (item.mood !== '✨ สะท้อนคิด') {
+        const editBtn = document.createElement('button'); editBtn.className = 'icon-btn'; editBtn.textContent = '✏️'; editBtn.onclick = () => startEditDiary(item);
+        actions.append(editBtn);
+      }
+      actions.append(delBtn);
+      header.append(dateSpan, actions);
+
+      const titleDiv = document.createElement('div'); titleDiv.className = 'diary-title'; titleDiv.textContent = item.title;
+      card.append(header, titleDiv);
+
+      let raw = item.content || '';
+      let unlockStr = '';
+      if (raw.startsWith('[LOCKED:')) {
+        const end = raw.indexOf(']');
+        if (end !== -1) { unlockStr = raw.slice(8, end); raw = raw.slice(end + 1).trim(); }
+      }
+      const todayStr = new Date().toLocaleDateString('en-CA');
+      if (unlockStr && todayStr < unlockStr) {
+        const lockBox = document.createElement('div');
+        lockBox.style.cssText = 'background: var(--secondary); padding: 16px; border-radius: 12px; text-align: center; margin-top: 8px; border: 1px dashed var(--primary);';
+        lockBox.innerHTML = '<div style="font-size: 24px; margin-bottom: 4px;">💌🔒</div><div style="font-size: 13px; font-weight: 600; color: var(--primary);">แคปซูลกาลเวลาถูกปิดผนึกไว้</div><div style="font-size: 12px; color: var(--muted); margin-top: 2px;">จะเปิดอ่านได้ในวันที่ ' + unlockStr + '</div>';
+        card.appendChild(lockBox); return card;
+      }
+      if (unlockStr) {
+        const badge = document.createElement('div'); badge.style.cssText = 'font-size: 11px; color: var(--primary); margin-bottom: 6px; font-weight: 500;'; badge.textContent = '🔓 ปลดล็อกแคปซูลกาลเวลาแล้ว (กำหนดเปิด: ' + unlockStr + ')'; card.appendChild(badge);
+      }
+
+      let parsedGoals = new Array();
+      if (raw.startsWith('[GOALS:')) {
+        const gEnd = raw.indexOf(']\n');
+        if (gEnd !== -1) { try { parsedGoals = JSON.parse(raw.slice(7, gEnd)); } catch(e) {} raw = raw.slice(gEnd + 2); }
+      }
+
+      const contentDiv = document.createElement('div'); contentDiv.className = 'diary-content'; contentDiv.textContent = raw;
+      card.appendChild(contentDiv);
+
+      if (parsedGoals.length > 0) {
+        const goalBox = document.createElement('div'); goalBox.style.cssText = 'margin-top: 10px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px;';
+        const doneCount = parsedGoals.filter(g => g.done).length;
+        const gTitle = document.createElement('div'); gTitle.style.cssText = 'font-size: 12px; font-weight: 600; color: var(--primary); margin-bottom: 6px;';
+        gTitle.textContent = doneCount === parsedGoals.length ? '🎉 สำเร็จครบทุกเป้าหมายแล้ว! (' + doneCount + '/' + parsedGoals.length + ')' : '🎯 เป้าหมายวันนี้ (สำเร็จ ' + doneCount + '/' + parsedGoals.length + ')';
+        goalBox.appendChild(gTitle);
+
+        parsedGoals.forEach((g, idx) => {
+          const gRow = document.createElement('label');
+          gRow.style.cssText = 'display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 4px; cursor: pointer; text-decoration: ' + (g.done ? 'line-through' : 'none') + '; opacity: ' + (g.done ? '0.65' : '1') + ';';
+          const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = g.done; cb.style.cssText = 'width: 16px; height: 16px; accent-color: var(--primary);'; cb.onchange = () => toggleGoalCheck(item.id, idx);
+          const span = document.createElement('span'); span.textContent = g.text;
+          gRow.append(cb, span); goalBox.appendChild(gRow);
+        });
+        card.appendChild(goalBox);
+      }
+
+      if (item.song) {
+        const songLink = document.createElement('a'); songLink.className = 'diary-song';
+        songLink.href = 'https://youtube.com' + encodeURIComponent(item.song);
+        songLink.target = '_blank'; songLink.textContent = '🎵 ' + item.song + ' (กดฟัง ▶️)';
+        card.appendChild(songLink);
+      }
+      if (item.image_url) {
+        const img = document.createElement('img'); img.className = 'diary-photo'; img.src = item.image_url; img.alt = 'รูปความทรงจำ';
+        card.appendChild(img);
+      }
+      return card;
+    }
+    function renderListToContainer(id, items, emptyText) {
+      const c = document.getElementById(id); c.innerHTML = '';
+      if (!items.length) { const e = document.createElement('div'); e.className = 'empty-state'; e.textContent = emptyText; c.appendChild(e); return; }
+      items.forEach(item => c.appendChild(createDiaryCardHTML(item)));
+    }
+
+    function changeMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; } else if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const thaiMonths = new Array('มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม');
+      document.getElementById('calMonthTitle').innerText = thaiMonths.at(calMonth) + ' ' + (calYear + 543);
+      const grid = document.getElementById('calGrid'); grid.innerHTML = '';
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) { const e = document.createElement('div'); e.className = 'cal-cell empty'; grid.appendChild(e); }
+      const normalDiaries = allDiaries.filter(d => d.mood !== '✨ สะท้อนคิด' && d.mood !== 'SYSTEM');
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const entries = normalDiaries.filter(item => item.entry_date === dateStr);
+        const cell = document.createElement('div'); cell.className = 'cal-cell';
+        if (entries.length > 0) cell.classList.add('has-entry');
+        if (dateStr === selectedCalDate) cell.classList.add('selected-day');
+        const dayNum = document.createElement('div'); dayNum.textContent = d; cell.appendChild(dayNum);
+        if (entries.length > 0) { const emoji = document.createElement('div'); emoji.className = 'cal-emoji'; emoji.textContent = entries.at(0).mood.split(' ').at(0); cell.appendChild(emoji); }
+        cell.onclick = () => { selectedCalDate = dateStr; renderCalendar(); renderListToContainer('calendarList', entries, 'ไม่มีบันทึกในวันที่ ' + d + ' ' + thaiMonths.at(calMonth) + ' 🗓️'); };
+        grid.appendChild(cell);
+      }
+      renderListToContainer('calendarList', normalDiaries.filter(i => i.entry_date === selectedCalDate), 'กดเลือกวันที่บนปฏิทินเพื่อดูบันทึกย้อนหลัง 🗓️');
+    }
+
+    function showRandomMemory() {
+      const box = document.getElementById('randomMemoryBox'); box.innerHTML = '';
+      const normalDiaries = allDiaries.filter(d => d.mood !== '✨ สะท้อนคิด' && d.mood !== 'SYSTEM');
+      if (!normalDiaries.length) { box.innerHTML = '<div class="empty-state" style="padding:16px;">ยังไม่มีบันทึกให้สุ่ม</div>'; return; }
+      box.appendChild(createDiaryCardHTML(normalDiaries.at(Math.floor(Math.random() * normalDiaries.length))));
+    }
+
+    function renderStatsAndSongs() {
+      const statsBox = document.getElementById('moodStatsContainer'); statsBox.innerHTML = '';
+      const normalDiaries = allDiaries.filter(d => d.mood !== '✨ สะท้อนคิด' && d.mood !== 'SYSTEM');
+      if (!normalDiaries.length) { statsBox.innerHTML = '<div class="empty-state" style="padding:16px;">ยังไม่มีข้อมูลสถิติ</div>'; }
+      else {
+        const moods = new Array('🥰 มีความสุข', '😊 สดใส', '😐 เฉยๆ', '😢 เศร้า', '😡 หงุดหงิด');
+        moods.forEach(m => {
+          const count = normalDiaries.filter(d => d.mood === m).length;
+          const pct = Math.round((count / normalDiaries.length) * 100);
+          const row = document.createElement('div'); row.className = 'stat-row';
+
+          const labelDiv = document.createElement('div'); labelDiv.className = 'stat-label';
+          labelDiv.innerHTML = '<span>' + m + '</span><span>' + count + ' วัน (' + pct + '%)</span>';
+
+          const barBg = document.createElement('div'); barBg.className = 'stat-bar-bg';
+          const barFill = document.createElement('div'); barFill.className = 'stat-bar-fill'; barFill.style.width = pct + '%';
+
+          barBg.appendChild(barFill); row.append(labelDiv, barBg);
+          statsBox.appendChild(row);
+        });
+      }
+
+      const songBox = document.getElementById('songArchiveContainer'); songBox.innerHTML = '';
+      const withSongs = normalDiaries.filter(d => d.song);
+      if (!withSongs.length) { songBox.innerHTML = '<div class="empty-state" style="padding:16px;">ยังไม่มีเพลงที่บันทึกไว้</div>'; }
+      else {
+        withSongs.forEach(d => {
+          const item = document.createElement('div'); item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); gap:8px;';
+          const infoDiv = document.createElement('div');
+          const tDiv = document.createElement('div'); tDiv.style.cssText = 'font-size:14px; font-weight:500;'; tDiv.textContent = '🎵 ' + d.song;
+          const sDiv = document.createElement('div'); sDiv.style.cssText = 'font-size:11px; color:var(--muted);'; sDiv.textContent = d.entry_date + ' • ' + d.mood;
+          infoDiv.append(tDiv, sDiv);
+
+          const playA = document.createElement('a');
+          playA.href = 'https://youtube.com' + encodeURIComponent(d.song);
+          playA.target = '_blank'; playA.className = 'cal-nav-btn'; playA.style.cssText = 'text-decoration:none; font-size:12px;'; playA.textContent = 'ฟัง ▶️';
+
+          item.append(infoDiv, playA);
+          songBox.appendChild(item);
+        });
+      }
+    }
+
+    function updateWritingStreak() {
+      const badge = document.getElementById('currentUserBadge');
+      const normalDiaries = allDiaries.filter(d => d.mood !== 'SYSTEM');
+      if (!normalDiaries.length) { badge.innerText = '👤 บัญชี: ' + currentDisplayName + ' • 🔥 0 วันติด'; return; }
+
+      const uniqueDates = Array.from(new Set(normalDiaries.map(d => d.entry_date))).sort().reverse();
+      const today = new Date(); const todayStr = today.toLocaleDateString('en-CA');
+      const yesterday = new Date(today); yesterday.setDate(yesterday.getDate() - 1); const yesterdayStr = yesterday.toLocaleDateString('en-CA');
+
+      let streak = 0; let checkDate = null;
+      if (uniqueDates.at(0) === todayStr) checkDate = new Date(today);
+      else if (uniqueDates.at(0) === yesterdayStr) checkDate = new Date(yesterday);
+
+      if (checkDate) {
+        while (true) {
+          if (uniqueDates.includes(checkDate.toLocaleDateString('en-CA'))) { streak++; checkDate.setDate(checkDate.getDate() - 1); }
+          else break;
+        }
+      }
+      badge.innerText = '👤 บัญชี: ' + currentDisplayName + ' • 🔥 ' + streak + ' วันติด';
+    }
+
+    function renderAllLists() {
+      updateWritingStreak();
+      const searchText = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+      const moodFilter = document.getElementById('moodFilter')?.value || 'all';
+
+      const normalDiaries = allDiaries.filter(d => d.mood !== '✨ สะท้อนคิด' && d.mood !== 'SYSTEM');
+      const searched = normalDiaries.filter(d => {
+        const matchText = !searchText || (d.title && d.title.toLowerCase().includes(searchText)) || (d.content && d.content.toLowerCase().includes(searchText)) || (d.song && d.song.toLowerCase().includes(searchText));
+        const matchMood = (moodFilter === 'all') || (d.mood === moodFilter);
+        return matchText && matchMood;
+      });
+
+      renderListToContainer('allList', searched, (searchText || moodFilter !== 'all') ? 'ไม่พบบันทึกที่ตรงกับคำค้นหา 🔍' : 'ยังไม่มีบันทึกไดอารี่ของบัญชีนี้ เริ่มเขียนเรื่องราวแรกได้เลย 📝');
+      renderListToContainer('reflectHistoryList', allDiaries.filter(d => d.mood === '✨ สะท้อนคิด'), 'ยังไม่มีบันทึกการทบทวน เริ่มเขียนสิ่งดีๆ ของวันนี้ได้เลย ✨');
+      renderCalendar();
+      renderListToContainer('favList', normalDiaries.filter(d => d.is_favorite), 'ยังไม่มีรายการโปรด กดรูปดาว ⭐ ที่บันทึกที่ชอบเพื่อเก็บไว้ที่นี่');
+      showRandomMemory();
+      renderStatsAndSongs();
+    }
+  </script>
+</body>
+</html>
