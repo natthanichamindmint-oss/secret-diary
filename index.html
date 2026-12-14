@@ -77,6 +77,41 @@
     .diary-photo { width: 100%; max-height: 300px; object-fit: cover; border-radius: 12px; margin-top: 10px; display: block; }
     .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px; }
     @media (max-width: 480px) { .mood-grid { grid-template-columns: repeat(3, 1fr); } .search-bar { flex-direction: column; } }
+        /* สัตว์เลี้ยงและต้นไม้เฝ้าไดอารี่ */
+    @keyframes petBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes petSad {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-6deg); }
+    }
+    .pet-widget {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .pet-avatar-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 32px;
+      background: var(--secondary);
+      padding: 8px 12px;
+      border-radius: 14px;
+      min-width: 86px;
+      justify-content: center;
+    }
+    .pet-happy { display: inline-block; animation: petBounce 1.4s infinite ease-in-out; }
+    .pet-wilt { display: inline-block; animation: petSad 2.5s infinite ease-in-out; filter: grayscale(0.4); }
+
   </style>
 </head>
 <body>
