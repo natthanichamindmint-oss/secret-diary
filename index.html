@@ -147,6 +147,24 @@
 
   <div class="container">
     <div id="errorPanel"></div>
+        <!-- ✅ กล่องสัตว์เลี้ยง & ต้นไม้เฝ้าไดอารี่ -->
+    <div class="pet-widget" id="petWidget">
+      <div class="pet-avatar-box">
+        <span id="petAnimal" class="pet-happy">🐰</span>
+        <span id="petPlant" class="pet-happy">🌱</span>
+      </div>
+      <div style="flex: 1; text-align: left;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong id="petStageTitle" style="font-size: 13px; color: var(--primary);">น้องปุย & ต้นอ่อนเริ่มต้น</strong>
+          <span id="petLevelBadge" style="font-size: 11px; background: var(--secondary); color: var(--primary); padding: 2px 8px; border-radius: 10px; font-weight: 600;">Lv.1</span>
+        </div>
+        <div id="petMessage" style="font-size: 11.5px; color: var(--muted); margin: 3px 0 6px; line-height: 1.4;">เขียนบันทึกวันนี้เพื่อรดน้ำให้ต้นไม้โตขึ้นนะ!</div>
+        <div style="width: 100%; height: 6px; background: var(--secondary); border-radius: 6px; overflow: hidden;">
+          <div id="petExpBar" style="width: 20%; height: 100%; background: var(--primary); transition: width 0.4s;"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="tabs" style="grid-template-columns: repeat(9, 1fr); gap: 2px; padding: 4px;">
       <button class="tab-btn active" id="nav-write" onclick="switchTab('write', this)" style="font-size: 10px; padding: 6px 1px;">📝 เขียน</button>
       <button class="tab-btn" id="nav-reflect" onclick="switchTab('reflect', this)" style="font-size: 10px; padding: 6px 1px;">✨ สะท้อน</button>
