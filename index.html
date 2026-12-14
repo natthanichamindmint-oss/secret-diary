@@ -173,6 +173,23 @@
         <div class="btn-group"><button class="btn-primary" id="saveBtn" onclick="saveDiary()">💾 บันทึกไดอารี่</button><button class="btn-cancel" id="cancelEditBtn" onclick="cancelEdit()">ยกเลิก</button></div>
       </div>
     </div>
+        <!-- ✅ หน้าต่างกล่องระบายความในใจ (ไม่บันทึกข้อมูล) -->
+    <div id="tab-burn" class="tab-content" style="display: none;">
+      <div class="card" style="text-align: center;">
+        <h3 style="margin: 0 0 6px; font-size: 17px; color: var(--primary);">🔥 กล่องระบายความในใจ</h3>
+        <p style="margin: 0 0 14px; font-size: 12px; color: var(--muted);">พิมพ์เรื่องแย่ๆ ความโกรธ หรือความกังวลลงไป... ข้อความนี้จะ <b>ไม่ถูกบันทึก</b> และจะหายไปตลอดกาลเมื่อกดปุ่มด้านล่าง</p>
+        
+        <div id="burnPaperBox" style="position: relative; transition: all 1.4s ease;">
+          <textarea id="burnInput" rows="7" placeholder="ระบายทุกอย่างออกมาตรงนี้ได้เลย..." style="background: #fffdf7; color: #3d3138; border: 1.5px dashed #e0c8b0; border-radius: 16px; padding: 14px; font-size: 15px; line-height: 1.7;"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 14px;">
+          <button type="button" class="btn-primary" onclick="releaseFeelings('burn')" style="background: #e5533d;">🔥 เผาทิ้งให้เป็นเถ้าถ่าน</button>
+          <button type="button" class="btn-primary" onclick="releaseFeelings('float')" style="background: #5c9ce6;">🎈 ปล่อยลอยขึ้นฟ้า</button>
+        </div>
+      </div>
+    </div>
+
 
     <div id="tab-reflect" class="tab-content" style="display: none;">
       <div class="card">
