@@ -192,6 +192,29 @@
     </div>
 
     <div id="tab-fav" class="tab-content" style="display: none;"><div id="favList"></div></div>
+    <div id="tab-fav" class="tab-content" style="display: none;"><div id="favList"></div></div>
+
+    <!-- ✅ เพิ่มส่วนนี้: เนื้อหาแท็บเซียมซี -->
+    <div id="tab-siamsi" class="tab-content" style="display: none;">
+      <div class="card" style="text-align: center; padding: 28px 18px;">
+        <h3 style="margin: 0 0 6px; font-size: 18px; color: var(--primary);">🥠 เซียมซีเสี่ยงทายประจำวัน</h3>
+        <p style="margin: 0 0 20px; font-size: 13px; color: var(--muted);">ตั้งจิตอธิษฐาน นึกถึงเรื่องที่อยากรู้ แล้วกดปุ่มเขย่าด้านล่าง</p>
+        
+        <div id="siamsiBox" style="font-size: 72px; margin: 16px 0; display: inline-block; transition: transform 0.15s;">🏮</div>
+        
+        <div style="margin-top: 12px;">
+          <button type="button" class="btn-primary" id="btnShakeSiamsi" onclick="shakeSiamsi()" style="max-width: 240px;">🎋 เขย่ากระบอกเซียมซี</button>
+        </div>
+
+        <div id="siamsiResult" style="display: none; margin-top: 24px; padding: 18px; background: var(--secondary); border: 1.5px dashed var(--primary); border-radius: 16px; text-align: left;">
+          <div style="text-align: center; margin-bottom: 8px;">
+            <span id="siamsiBadge" style="background: var(--primary); color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">ใบที่ -</span>
+          </div>
+          <h4 id="siamsiTitle" style="margin: 6px 0 8px; text-align: center; color: var(--primary); font-size: 16px;"></h4>
+          <p id="siamsiDesc" style="margin: 0; font-size: 14px; line-height: 1.6; color: var(--text);"></p>
+        </div>
+      </div>
+    </div>
 
     <div id="tab-stats" class="tab-content" style="display: none;">
       <div class="card"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;"><strong style="font-size: 15px;">🎲 สุ่มความทรงจำย้อนหลัง</strong><button class="cal-nav-btn" onclick="showRandomMemory()">สุ่มใหม่ 🔄</button></div><div id="randomMemoryBox"></div></div>
