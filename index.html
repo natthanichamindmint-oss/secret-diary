@@ -125,6 +125,18 @@
     </div>
 
     <div id="tab-write" class="tab-content">
+            <!-- ✅ แถบเสียงบรรยากาศขณะเขียน -->
+      <div class="card" style="padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: var(--secondary);">
+        <div style="font-size: 13px; font-weight: 600; color: var(--primary);">🎧 เสียงคลอขณะเขียน</div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button type="button" class="cal-nav-btn ambient-btn" onclick="toggleAmbient('rain', this)">🌧️ ฝนตก</button>
+          <button type="button" class="cal-nav-btn ambient-btn" onclick="toggleAmbient('ocean', this)">🌊 คลื่นทะเล</button>
+          <button type="button" class="cal-nav-btn ambient-btn" onclick="toggleAmbient('lofi', this)">🎹 Lo-fi</button>
+          <button type="button" class="cal-nav-btn ambient-btn" onclick="toggleAmbient('write', this)">✍️ เสียงเขียน</button>
+          <button type="button" class="cal-nav-btn" onclick="stopAmbient()" style="color: var(--danger);">⏹️ ปิด</button>
+        </div>
+      </div>
+
       <div class="card">
         <div id="editBanner" style="display:none; background:#fff3e0; color:#e65100; padding:8px 12px; border-radius:10px; font-size:13px; margin-bottom:12px; font-weight:500;">✏️ กำลังแก้ไขบันทึกเดิม</div>
         <div class="form-group"><label>📅 วันที่บันทึก</label><input type="date" id="entryDate"></div>
