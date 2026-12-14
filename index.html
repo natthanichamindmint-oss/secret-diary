@@ -112,16 +112,16 @@
 
   <div class="container">
     <div id="errorPanel"></div>
-    <div class="tabs" style="grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));">
-      <button class="tab-btn active" id="nav-write" onclick="switchTab('write', this)">📝 เขียน</button>
-      <button class="tab-btn" id="nav-reflect" onclick="switchTab('reflect', this)">✨ สะท้อน</button>
-      <button class="tab-btn" id="nav-burn" onclick="switchTab('burn', this)">🔥 ระบาย</button>
-      <button class="tab-btn" id="nav-all" onclick="switchTab('all', this)">📚 ทั้งหมด</button>
-      <button class="tab-btn" id="nav-calendar" onclick="switchTab('calendar', this)">🗓️ ปฏิทิน</button>
-      <button class="tab-btn" id="nav-fav" onclick="switchTab('fav', this)">⭐ โปรด</button>
-      <button class="tab-btn" id="nav-sticker" onclick="switchTab('sticker', this)">🎀 สติกเกอร์</button>
-      <button class="tab-btn" id="nav-siamsi" onclick="switchTab('siamsi', this)">🥠 เซียมซี</button>
-      <button class="tab-btn" id="nav-stats" onclick="switchTab('stats', this)">📊 สรุป</button>
+    <div class="tabs" style="grid-template-columns: repeat(9, 1fr); gap: 2px; padding: 4px;">
+      <button class="tab-btn active" id="nav-write" onclick="switchTab('write', this)" style="font-size: 10px; padding: 6px 1px;">📝 เขียน</button>
+      <button class="tab-btn" id="nav-reflect" onclick="switchTab('reflect', this)" style="font-size: 10px; padding: 6px 1px;">✨ สะท้อน</button>
+      <button class="tab-btn" id="nav-burn" onclick="switchTab('burn', this)" style="font-size: 10px; padding: 6px 1px;">🔥 ระบาย</button>
+      <button class="tab-btn" id="nav-all" onclick="switchTab('all', this)" style="font-size: 10px; padding: 6px 1px;">📚 ทั้งหมด</button>
+      <button class="tab-btn" id="nav-calendar" onclick="switchTab('calendar', this)" style="font-size: 10px; padding: 6px 1px;">🗓️ ปฏิทิน</button>
+      <button class="tab-btn" id="nav-fav" onclick="switchTab('fav', this)" style="font-size: 10px; padding: 6px 1px;">⭐ โปรด</button>
+      <button class="tab-btn" id="nav-sticker" onclick="switchTab('sticker', this)" style="font-size: 10px; padding: 6px 1px;">🎀 สติกเกอร์</button>
+      <button class="tab-btn" id="nav-siamsi" onclick="switchTab('siamsi', this)" style="font-size: 10px; padding: 6px 1px;">🥠 เซียมซี</button>
+      <button class="tab-btn" id="nav-stats" onclick="switchTab('stats', this)" style="font-size: 10px; padding: 6px 1px;">📊 สรุป</button>
     </div>
 
     <div id="tab-write" class="tab-content">
