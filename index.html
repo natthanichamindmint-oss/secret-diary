@@ -734,6 +734,46 @@
       showRandomMemory();
       renderStatsAndSongs();
     }
+        const siamsiList = [
+      { no: "ใบที่ 1", title: "🌟 ดวงรุ่งพุ่งแรง สมหวังดั่งใจ", desc: "สิ่งที่ตั้งใจและทุ่มเทกำลังจะเห็นผล อุปสรรคที่เคยติดขัดจะคลี่คลาย มีเกณฑ์ได้รับข่าวดีจากคนใกล้ตัว" },
+      { no: "ใบที่ 2", title: "🌿 ก้าวช้าแต่มั่นคง", desc: "ช่วงนี้อย่าเพิ่งรีบร้อนตัดสินใจเรื่องใหญ่ ค่อยๆ คิดและวางแผนให้รอบคอบ แล้วผลลัพธ์จะออกมาดีเกินคาด" },
+      { no: "ใบที่ 3", title: "💖 เสน่ห์เมตตามหานิยม", desc: "มีเกณฑ์ได้รับความช่วยเหลือและเอ็นดูจากคนรอบข้าง การเจรจาพูดคุยราบรื่น เหมาะกับการเริ่มต้นสิ่งใหม่" },
+      { no: "ใบที่ 4", title: "☕ พักใจเติมพลังให้ตัวเอง", desc: "หากช่วงนี้รู้สึกเหนื่อยล้า ลองให้เวลาพักผ่อนกับสิ่งที่ชอบสักนิด แล้วแรงบันดาลใจใหม่ๆ จะกลับมาเต็มเปี่ยม" },
+      { no: "ใบที่ 5", title: "🍀 โชคลาภและเรื่องน่ายิ้ม", desc: "จะมีเรื่องให้ยิ้มได้แบบไม่คาดฝัน ความพยายามเล็กๆ น้อยๆ ที่ทำมาจะเริ่มออกดอกออกผลให้ชื่นใจ" },
+      { no: "ใบที่ 6", title: "🌈 ฟ้าหลังฝนย่อมสดใสเสมอ", desc: "เรื่องที่เคยทำให้ไม่สบายใจกำลังจะผ่านพ้นไป ขอให้เชื่อมั่นในตัวเองเข้าไว้ โอกาสดีๆ กำลังรออยู่ข้างหน้า" },
+      { no: "ใบที่ 7", title: "🎯 โฟกัสเป้าหมายแล้วลุยเลย", desc: "จังหวะชีวิตกำลังเปิดทางให้ลงมือทำ หากมีความฝันหรือสิ่งที่อยากลองทำมานาน ช่วงนี้คือเวลาที่เหมาะสมที่สุด" },
+      { no: "ใบที่ 8", title: "💌 ความสุขอยู่ใกล้แค่เอื้อม", desc: "ลองสังเกตความสุขเล็กๆ รอบตัวในแต่ละวัน การเปิดใจรับฟังและแบ่งปันรอยยิ้มจะดึงดูดพลังงานดีๆ เข้ามาหาคุณ" }
+    ];
+
+    function shakeSiamsi() {
+      const box = document.getElementById('siamsiBox');
+      const resultDiv = document.getElementById('siamsiResult');
+      const btn = document.getElementById('btnShakeSiamsi');
+
+      btn.disabled = true;
+      btn.innerText = '⏳ กำลังเสี่ยงทาย...';
+      resultDiv.style.display = 'none';
+
+      let count = 0;
+      const shakeInterval = setInterval(() => {
+        box.style.transform = count % 2 === 0 ? 'rotate(-18deg) scale(1.05)' : 'rotate(18deg) scale(1.05)';
+        count++;
+        if (count > 10) {
+          clearInterval(shakeInterval);
+          box.style.transform = 'rotate(0deg) scale(1)';
+
+          const picked = siamsiList[Math.floor(Math.random() * siamsiList.length)];
+          document.getElementById('siamsiBadge').innerText = picked.no;
+          document.getElementById('siamsiTitle').innerText = picked.title;
+          document.getElementById('siamsiDesc').innerText = picked.desc;
+
+          resultDiv.style.display = 'block';
+          btn.disabled = false;
+          btn.innerText = '🎋 เขย่าอีกครั้ง';
+        }
+      }, 90);
+    }
+
   </script>
 </body>
 </html>
