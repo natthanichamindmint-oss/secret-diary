@@ -421,7 +421,30 @@
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
           <label style="margin: 0; font-size: 12px;">โหมดพื้นหลัง:</label>
-    // --- ระบบธีมครบทุกสี & ดูดสีเองได้ ---
+
+      <button class="btn-primary" onclick="document.getElementById('themeModal').style.display='none'" style="margin-top: 16px; min-height: 42px; font-size: 14px;">ตกลง 💖</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://' + 'fwrwerqthbyiqaoptnsd' + '.supabase.co/rest/v1/diaries';
+    const SUPABASE_KEY = 'sb_publishable_sJ32e2CoLbHbPjitUxuRxQ_6XprSAAV';
+    const headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
+
+    let allDiaries = new Array();
+    let selectedMood = '🥰 มีความสุข';
+    let base64Image = '';
+    let currentPinInput = '';
+    let currentOwnerKey = '';
+    let currentDisplayName = '';
+    let editingDiaryId = null;
+    let currentGoals = new Array();
+
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedCalDate = new Date().toISOString().slice(0, 10);
+
+        // --- ระบบธีมครบทุกสี & ดูดสีเองได้ ---
     const presetThemes = [
       { name: 'ชมพูหวาน', primary: '#e86f9a', bg: '#fdf8fa', sec: '#fce4ec', border: '#f8bbd0', dark: false },
       { name: 'แดงเชอร์รี่', primary: '#e53935', bg: '#fff8f8', sec: '#ffebee', border: '#ffcdd2', dark: false },
@@ -494,35 +517,6 @@
         try { setThemeVariables(JSON.parse(saved)); } catch(e) {}
       }
     })();
-
-      <button class="btn-primary" onclick="document.getElementById('themeModal').style.display='none'" style="margin-top: 16px; min-height: 42px; font-size: 14px;">ตกลง 💖</button>
-    </div>
-  </div>
-
-  <script>
-    const SUPABASE_URL = 'https://' + 'fwrwerqthbyiqaoptnsd' + '.supabase.co/rest/v1/diaries';
-    const SUPABASE_KEY = 'sb_publishable_sJ32e2CoLbHbPjitUxuRxQ_6XprSAAV';
-    const headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
-
-    let allDiaries = new Array();
-    let selectedMood = '🥰 มีความสุข';
-    let base64Image = '';
-    let currentPinInput = '';
-    let currentOwnerKey = '';
-    let currentDisplayName = '';
-    let editingDiaryId = null;
-    let currentGoals = new Array();
-
-    let calYear = new Date().getFullYear();
-    let calMonth = new Date().getMonth();
-    let selectedCalDate = new Date().toISOString().slice(0, 10);
-
-    const themes = new Array('', 'theme-blue', 'theme-purple', 'theme-dark');
-    let currentThemeIdx = parseInt(localStorage.getItem('diary_theme_idx') || '0');
-    applyTheme();
-
-    function applyTheme() { document.body.className = themes.at(currentThemeIdx) || ''; }
-    function cycleTheme() { currentThemeIdx = (currentThemeIdx + 1) % themes.length; localStorage.setItem('diary_theme_idx', currentThemeIdx); applyTheme(); }
 
     document.getElementById('entryDate').valueAsDate = new Date();
     document.getElementById('reflectDate').valueAsDate = new Date();
