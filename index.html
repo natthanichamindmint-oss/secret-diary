@@ -487,16 +487,6 @@
 
     function applyCustomColor() {
       const color = document.getElementById('customPrimaryColor').value;
-      const isDark = document.getElementById('customBgMode').value === 'dark';
-      setThemeVariables({
-        primary: color,
-        bg: isDark ? '#18181b' : color + '12',
-        sec: isDark ? '#3f3f46' : color + '22',
-        border: isDark ? '#3f3f46' : color + '44',
-        dark: isDark
-      });
-        function applyCustomColor() {
-      const color = document.getElementById('customPrimaryColor').value;
       const modeEl = document.getElementById('customBgMode');
       const isDark = modeEl ? modeEl.value === 'dark' : false;
 
@@ -506,9 +496,9 @@
 
       setThemeVariables({
         primary: color,
-        bg: isDark ? '#18181b' : `rgba(${r}, ${g}, ${b}, 0.08)`,
-        sec: isDark ? '#3f3f46' : `rgba(${r}, ${g}, ${b}, 0.16)`,
-        border: isDark ? '#3f3f46' : `rgba(${r}, ${g}, ${b}, 0.32)`,
+        bg: isDark ? '#18181b' : 'rgba(' + r + ',' + g + ',' + b + ',0.08)',
+        sec: isDark ? '#3f3f46' : 'rgba(' + r + ',' + g + ',' + b + ',0.16)',
+        border: isDark ? '#3f3f46' : 'rgba(' + r + ',' + g + ',' + b + ',0.32)',
         dark: isDark
       });
     }
