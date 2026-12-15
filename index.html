@@ -133,9 +133,17 @@
   </div>
 
   <header>
-    <div class="header-title">
-      <h1>📖 ไดอารี่ความลับ</h1>
-      <span class="user-badge" id="currentUserBadge">👤 บัญชี: -</span>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <div class="header-title">
+        <h1>📖 ไดอารี่ความลับ</h1>
+        <span class="user-badge" id="currentUserBadge">👤 บัญชี: -</span>
+      </div>
+      <!-- ✅ ป้ายรูปดวงตาแสดงคนกำลังใช้งาน -->
+      <div id="onlineCounterBadge" title="จำนวนผู้ที่กำลังเปิดใช้งานเว็บในขณะนี้" style="background: var(--secondary); color: var(--primary); border: 1px solid var(--border); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+        <span>👁️</span>
+        <span id="onlineCountText">1</span>
+        <span style="font-weight: 400; font-size: 11px;">คนออนไลน์</span>
+      </div>
     </div>
     <div class="header-actions">
       <button onclick="document.getElementById('guideModal').style.display='flex'">❓ คู่มือ</button>
@@ -144,6 +152,7 @@
       <button onclick="lockApp()">🔒 ล็อก</button>
     </div>
   </header>
+
 
   <div class="container">
     <div id="errorPanel"></div>
