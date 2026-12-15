@@ -1423,6 +1423,65 @@
           : 'เมื่อวานเพิ่งเขียนไป วันนี้มาเล่าเรื่องราวเพิ่มพลังโตกันต่อนะ ✨';
       }
     }
+    // --- 8. ระบบนับจำนวนผู้ที่กำลังออนไลน์ (👁️ Online Counter) ---
+    const onlineSessionId = sessionStorage.getItem('diary_session_id') || ('SES_' + Math.random().toString(36).substring(2, 10));
+    sessionStorage.setItem('diary_session_id', onlineSessionId);
+
+    async function syncOnlineUsers() {
+      const countEl = document.getElementById('onlineCountText');
+      if (!countEl) return;
+
+      const nowMs = Date.now();
+      const activeLimitMs = nowMs - (2 * 60 * 1000); // นับคนที่เปิดหน้าเว็บค้างไว้ในช่วง 2 นาทีล่าสุด
+
+      try {
+        // 1. บันทึกหรืออัปเดตเวลาล่าสุดของเครื่องนี้ลงในฐานข้อมูล
+        const myOwnerTag = 'SYS_ONLINE_' + onlineSessionId;
+        const checkRes = await fetch(SUPABASE_URL + '?owner=eq.' + encodeURIComponent(myOwnerTag) + '&select=id', {
+          method: 'GET',
+          headers: headers
+        });
+        const existing = await checkRes.json();
+
+        if (existing && existing.length > 0) {
+          await fetch(SUPABASE_URL + '?id=eq.' + existing[0].id, {
+            method: 'PATCH',
+            headers: headers,
+            body: JSON.stringify({ content: String(nowMs) })
+          });
+        } else {
+          await fetch(SUPABASE_URL, {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({
+              owner: myOwnerTag,
+              entry_date: '2000-01-01',
+              mood: 'ONLINE_PING',
+              title: 'active',
+              content: String(nowMs),
+              is_favorite: false
+            })
+          });
+        }
+
+        // 2. ดึงรายชื่อทั้งหมดที่ออนไลน์อยู่มาเช็กจำนวน
+        const allPingRes = await fetch(SUPABASE_URL + '?mood=eq.ONLINE_PING&select=id,content', {
+          method: 'GET',
+          headers: headers
+        });
+        const allPings = await allPingRes.json();
+        const activeUsers = allPings.filter(item => parseInt(item.content || '0') >= activeLimitMs);
+
+        countEl.innerText = Math.max(1, activeUsers.length);
+      } catch (e) {
+        // หากออฟไลน์หรือเชื่อมต่อชั่วคราวไม่ได้ ให้แสดงอย่างน้อย 1
+        countEl.innerText = '1';
+      }
+    }
+
+    // เริ่มทำงานทันทีและอัปเดตทุกๆ 30 วินาที
+    syncOnlineUsers();
+    setInterval(syncOnlineUsers, 30000);
 
 
   </script>
