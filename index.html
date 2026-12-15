@@ -402,6 +402,102 @@
       <button class="btn-primary" onclick="document.getElementById('guideModal').style.display='none'" style="margin-top: 16px; min-height: 42px; font-size: 14px;">เข้าใจแล้ว 💖</button>
     </div>
   </div>
+  <!-- ✅ หน้าต่างเลือกธีมครบทุกสี & ดูดสีเองได้ -->
+  <div id="themeModal" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9998; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:var(--card); color:var(--text); width:100%; max-width:420px; border-radius:20px; padding:20px; border:1px solid var(--border); box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+        <strong style="font-size: 16px; color: var(--primary);">🎨 เลือกธีมสีไดอารี่ของคุณ</strong>
+        <button onclick="document.getElementById('themeModal').style.display='none'" style="background:var(--secondary); border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; color:var(--text); font-weight:bold;">✕</button>
+      </div>
+
+      <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">✨ โทนสีสำเร็จรูป (12 สไตล์)</div>
+      <div id="presetThemeGrid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px;"></div>
+
+      <div style="background: var(--input-bg); padding: 12px; border-radius: 14px; border: 1px solid var(--border);">
+        <div style="font-size: 13px; font-weight: 600; margin-bottom: 8px;">🖌️ ผสมสีเองตามใจชอบ</div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px;">
+          <label style="margin: 0; font-size: 12px;">สีปุ่มและหัวข้อหลัก:</label>
+          <input type="color" id="customPrimaryColor" value="#e86f9a" oninput="applyCustomColor()" style="width: 48px; height: 34px; border: none; background: transparent; cursor: pointer;">
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+          <label style="margin: 0; font-size: 12px;">โหมดพื้นหลัง:</label>
+    // --- ระบบธีมครบทุกสี & ดูดสีเองได้ ---
+    const presetThemes = [
+      { name: 'ชมพูหวาน', primary: '#e86f9a', bg: '#fdf8fa', sec: '#fce4ec', border: '#f8bbd0', dark: false },
+      { name: 'แดงเชอร์รี่', primary: '#e53935', bg: '#fff8f8', sec: '#ffebee', border: '#ffcdd2', dark: false },
+      { name: 'ส้มพีช', primary: '#fb8c00', bg: '#fffaf3', sec: '#fff3e0', border: '#ffe0b2', dark: false },
+      { name: 'เหลืองเลมอน', primary: '#f9a825', bg: '#fffdf5', sec: '#fffde7', border: '#fff9c4', dark: false },
+      { name: 'เขียวมิ้นท์', primary: '#00897b', bg: '#f4fbf9', sec: '#e0f2f1', border: '#b2dfdb', dark: false },
+      { name: 'เขียวใบไม้', primary: '#43a047', bg: '#f5fbf6', sec: '#e8f5e9', border: '#c8e6c9', dark: false },
+      { name: 'ฟ้าพาสเทล', primary: '#1e88e5', bg: '#f4f9fd', sec: '#e3f2fd', border: '#bbdefb', dark: false },
+      { name: 'น้ำเงินคราม', primary: '#3949ab', bg: '#f5f6fc', sec: '#e8eaf6', border: '#c5cae9', dark: false },
+      { name: 'ม่วงลาเวนเดอร์', primary: '#8e24aa', bg: '#f9f5fc', sec: '#f3e5f5', border: '#e1bee7', dark: false },
+      { name: 'น้ำตาลช็อกโก', primary: '#6d4c41', bg: '#faf7f5', sec: '#efebe9', border: '#d7ccc8', dark: false },
+      { name: 'มืดชมพู', primary: '#f472b6', bg: '#18181b', sec: '#3f3f46', border: '#3f3f46', dark: true },
+      { name: 'มืดฟ้าคราม', primary: '#38bdf8', bg: '#0f172a', sec: '#1e293b', border: '#334155', dark: true }
+    ];
+
+    function setThemeVariables(cfg) {
+      const root = document.documentElement.style;
+      root.setProperty('--primary', cfg.primary);
+      root.setProperty('--bg', cfg.bg);
+      root.setProperty('--secondary', cfg.sec);
+      root.setProperty('--border', cfg.border);
+      if (cfg.dark) {
+        root.setProperty('--card', '#27272a');
+        root.setProperty('--text', '#f4f4f5');
+        root.setProperty('--muted', '#a1a1aa');
+        root.setProperty('--input-bg', '#1f1f23');
+      } else {
+        root.setProperty('--card', '#ffffff');
+        root.setProperty('--text', '#3d3138');
+        root.setProperty('--muted', '#8c7a84');
+        root.setProperty('--input-bg', '#ffffff');
+      }
+      localStorage.setItem('diary_custom_theme', JSON.stringify(cfg));
+    }
+
+    function applyCustomColor() {
+      const color = document.getElementById('customPrimaryColor').value;
+      const isDark = document.getElementById('customBgMode').value === 'dark';
+      setThemeVariables({
+        primary: color,
+        bg: isDark ? '#18181b' : color + '12',
+        sec: isDark ? '#3f3f46' : color + '22',
+        border: isDark ? '#3f3f46' : color + '44',
+        dark: isDark
+      });
+    }
+
+    function openThemeModal() {
+      const grid = document.getElementById('presetThemeGrid');
+      if (grid && grid.innerHTML.trim() === '') {
+        presetThemes.forEach(t => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.style.cssText = `background:${t.bg}; color:${t.dark ? '#fff' : '#333'}; border:2px solid ${t.primary}; border-radius:12px; padding:8px 4px; font-size:11px; font-weight:600; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px;`;
+          btn.innerHTML = `<span style="width:18px; height:18px; border-radius:50%; background:${t.primary}; display:inline-block;"></span>${t.name}`;
+          btn.onclick = () => {
+            setThemeVariables(t);
+            document.getElementById('customPrimaryColor').value = t.primary;
+            document.getElementById('customBgMode').value = t.dark ? 'dark' : 'light';
+          };
+          grid.appendChild(btn);
+        });
+      }
+      document.getElementById('themeModal').style.display = 'flex';
+    }
+
+    (function loadSavedTheme() {
+      const saved = localStorage.getItem('diary_custom_theme');
+      if (saved) {
+        try { setThemeVariables(JSON.parse(saved)); } catch(e) {}
+      }
+    })();
+
+      <button class="btn-primary" onclick="document.getElementById('themeModal').style.display='none'" style="margin-top: 16px; min-height: 42px; font-size: 14px;">ตกลง 💖</button>
+    </div>
+  </div>
 
   <script>
     const SUPABASE_URL = 'https://' + 'fwrwerqthbyiqaoptnsd' + '.supabase.co/rest/v1/diaries';
