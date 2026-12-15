@@ -111,6 +111,31 @@
     }
     .pet-happy { display: inline-block; animation: petBounce 1.4s infinite ease-in-out; }
     .pet-wilt { display: inline-block; animation: petSad 2.5s infinite ease-in-out; filter: grayscale(0.4); }
+    /* ปรับการแสดงผลบนหน้าจอมือถือแนวตั้งไม่ให้เบียดกัน */
+    @media (max-width: 600px) {
+      .tabs {
+        grid-template-columns: repeat(5, 1fr) !important;
+        gap: 4px !important;
+        padding: 6px !important;
+      }
+      .tab-btn {
+        font-size: 11px !important;
+        padding: 8px 2px !important;
+        min-height: 40px !important;
+      }
+      header {
+        padding: 10px 12px;
+      }
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .header-actions button {
+        flex: 1;
+        padding: 6px 4px;
+        font-size: 11.5px;
+      }
+    }
 
   </style>
 </head>
