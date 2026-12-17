@@ -1687,6 +1687,231 @@
     // เริ่มทำงานทันทีและอัปเดตทุกๆ 30 วินาที
     syncOnlineUsers();
     setInterval(syncOnlineUsers, 30000);
+    // === ระบบเสียงบรรยากาศเวอร์ชันอัปเกรด ===
+let newAudioCtx = null;
+let newActiveNodes = [];
+let newActiveTimers = [];
+let newCurrentAmbient = null;
+
+function stopAmbient() {
+  newActiveTimers.forEach(timer => clearInterval(timer));
+  newActiveTimers = [];
+
+  newActiveNodes.forEach(node => {
+    try {
+      if (node.stop) node.stop();
+      node.disconnect();
+    } catch (e) {}
+  });
+  newActiveNodes = [];
+  newCurrentAmbient = null;
+
+  document.querySelectorAll('.ambient-btn').forEach(btn => btn.classList.remove('active'));
+}
+
+function toggleAmbient(type, btnElement) {
+  if (newCurrentAmbient === type) {
+    stopAmbient();
+    return;
+  }
+
+  stopAmbient();
+  newCurrentAmbient = type;
+
+  if (btnElement) {
+    btnElement.classList.add('active');
+  }
+
+  if (!newAudioCtx) {
+    newAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (newAudioCtx.state === 'suspended') {
+    newAudioCtx.resume();
+  }
+
+  // 1. ฝนตก
+  if (type === 'rain') {
+    const bufferSize = newAudioCtx.sampleRate * 4;
+    const buffer = newAudioCtx.createBuffer(1, bufferSize, newAudioCtx.sampleRate);
+    const output = buffer.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+      b6 = white * 0.115926;
+    }
+
+    const noise = newAudioCtx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const filter = newAudioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1100;
+
+    noise.connect(filter);
+    filter.connect(newAudioCtx.destination);
+    noise.start();
+    newActiveNodes.push(noise, filter);
+  }
+
+  // 2. คลื่นทะเล
+  else if (type === 'ocean') {
+    const bufferSize = newAudioCtx.sampleRate * 4;
+    const buffer = newAudioCtx.createBuffer(1, bufferSize, newAudioCtx.sampleRate);
+    const output = buffer.getChannelData(0);
+    let lastOut = 0.0;
+
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      output[i] = ((lastOut + (0.02 * white)) / 1.02) * 1.5;
+      lastOut = output[i] / 1.5;
+    }
+
+    const noise = newAudioCtx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const filter = newAudioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 450;
+
+    const gainNode = newAudioCtx.createGain();
+    gainNode.gain.setValueAtTime(0.04, newAudioCtx.currentTime);
+
+    noise.connect(filter);
+    filter.connect(gainNode);
+    gainNode.connect(newAudioCtx.destination);
+    noise.start();
+    newActiveNodes.push(noise, filter, gainNode);
+
+    const triggerWave = () => {
+      if (!newAudioCtx) return;
+      const now = newAudioCtx.currentTime;
+      gainNode.gain.linearRampToValueAtTime(0.28, now + 3.5);
+      gainNode.gain.linearRampToValueAtTime(0.04, now + 8.0);
+    };
+
+    triggerWave();
+    newActiveTimers.push(setInterval(triggerWave, 8000));
+  }
+
+  // 3. Lo-fi
+  else if (type === 'lofi') {
+    const bufferSize = newAudioCtx.sampleRate * 3;
+    const vinylBuffer = newAudioCtx.createBuffer(1, bufferSize, newAudioCtx.sampleRate);
+    const vinylOut = vinylBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      vinylOut[i] = Math.random() > 0.998 ? (Math.random() * 0.15 - 0.075) : (Math.random() * 0.008 - 0.004);
+    }
+    const vinylSource = newAudioCtx.createBufferSource();
+    vinylSource.buffer = vinylBuffer;
+    vinylSource.loop = true;
+
+    const vinylFilter = newAudioCtx.createBiquadFilter();
+    vinylFilter.type = 'bandpass';
+    vinylFilter.frequency.value = 1800;
+
+    vinylSource.connect(vinylFilter);
+    vinylFilter.connect(newAudioCtx.destination);
+    vinylSource.start();
+    newActiveNodes.push(vinylSource, vinylFilter);
+
+    const chords = [
+      [174.61, 220.00, 261.63, 329.63],
+      [164.81, 196.00, 246.94, 293.66],
+      [146.83, 174.61, 220.00, 261.63],
+      [130.81, 164.81, 196.00, 246.94]
+    ];
+    let chordIndex = 0;
+
+    const playChord = () => {
+      if (!newAudioCtx) return;
+      const now = newAudioCtx.currentTime;
+      const freqs = chords[chordIndex];
+      chordIndex = (chordIndex + 1) % chords.length;
+
+      freqs.forEach((freq, idx) => {
+        const osc = newAudioCtx.createOscillator();
+        const chordGain = newAudioCtx.createGain();
+        const lpf = newAudioCtx.createBiquadFilter();
+
+        osc.type = 'triangle';
+        const startTime = now + (idx * 0.06);
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        lpf.type = 'lowpass';
+        lpf.frequency.setValueAtTime(750, startTime);
+
+        chordGain.gain.setValueAtTime(0.001, startTime);
+        chordGain.gain.linearRampToValueAtTime(0.035, startTime + 0.3);
+        chordGain.gain.exponentialRampToValueAtTime(0.001, startTime + 3.4);
+
+        osc.connect(lpf);
+        lpf.connect(chordGain);
+        chordGain.connect(newAudioCtx.destination);
+
+        osc.start(startTime);
+        osc.stop(startTime + 3.5);
+      });
+    };
+
+    playChord();
+    newActiveTimers.push(setInterval(playChord, 3600));
+  }
+
+  // 4. เสียงเขียน
+  else if (type === 'write') {
+    const bufferSize = newAudioCtx.sampleRate * 1;
+    const writeBuffer = newAudioCtx.createBuffer(1, bufferSize, newAudioCtx.sampleRate);
+    const output = writeBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = Math.random() * 2 - 1;
+    }
+
+    const triggerStroke = () => {
+      if (!newAudioCtx) return;
+      const now = newAudioCtx.currentTime;
+      const strokes = Math.floor(Math.random() * 3) + 2;
+
+      for (let s = 0; s < strokes; s++) {
+        const offset = s * (0.16 + Math.random() * 0.08);
+        const duration = 0.07 + Math.random() * 0.05;
+
+        const noise = newAudioCtx.createBufferSource();
+        noise.buffer = writeBuffer;
+
+        const filter = newAudioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(2200 + Math.random() * 800, now + offset);
+        filter.Q.value = 1.8;
+
+        const strokeGain = newAudioCtx.createGain();
+        strokeGain.gain.setValueAtTime(0.001, now + offset);
+        strokeGain.gain.linearRampToValueAtTime(0.08, now + offset + 0.015);
+        strokeGain.gain.exponentialRampToValueAtTime(0.001, now + offset + duration);
+
+        noise.connect(filter);
+        filter.connect(strokeGain);
+        strokeGain.connect(newAudioCtx.destination);
+
+        noise.start(now + offset);
+        noise.stop(now + offset + duration + 0.01);
+      }
+    };
+
+    triggerStroke();
+    newActiveTimers.push(setInterval(triggerStroke, 1300));
+  }
+}
+
 
 
   </script>
