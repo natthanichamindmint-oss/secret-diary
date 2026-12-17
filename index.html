@@ -1330,58 +1330,7 @@
         filter.connect(gain);
         gain.connect(audioCtx.destination);
         noise.start();
-        ambientNodes.push(noise);
 
-      } else if (type === 'lofi') {
-        const chords = [
-          [261.63, 329.63, 392.00, 493.88],
-          [220.00, 261.63, 329.63, 392.00],
-          [174.61, 220.00, 261.63, 329.63],
-          [196.00, 246.94, 293.66, 349.23]
-        ];
-        let step = 0;
-        const playChord = () => {
-          const now = audioCtx.currentTime;
-          chords[step % chords.length].forEach(freq => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.linearRampToValueAtTime(0.035, now + 0.4);
-            gain.gain.exponentialRampToValueAtTime(0.0008, now + 2.8);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 2.9);
-          });
-          step++;
-        };
-        playChord();
-        ambientTimer = setInterval(playChord, 3000);
-
-      } else if (type === 'write') {
-        const scratch = () => {
-          const now = audioCtx.currentTime;
-          const dur = 0.08 + Math.random() * 0.08;
-          const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
-          const d = buf.getChannelData(0);
-          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / d.length) * Math.PI);
-          const src = audioCtx.createBufferSource();
-          src.buffer = buf;
-          const flt = audioCtx.createBiquadFilter();
-          flt.type = 'bandpass';
-          flt.frequency.value = 1800 + Math.random() * 600;
-          const g = audioCtx.createGain();
-          g.gain.value = 0.12;
-          src.connect(flt);
-          flt.connect(g);
-          g.connect(audioCtx.destination);
-          src.start(now);
-        };
-        scratch();
-        ambientTimer = setInterval(() => { if (Math.random() > 0.25) scratch(); }, 220);
-      }
     }
     const dailyHoroscopes = [
       {
